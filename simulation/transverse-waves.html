@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ui-lang="zh" data-force-light>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>橫波模擬實驗 — HKDSE虛擬教室</title>
+<meta name="description" content="觀察質點上下振動、位移-距離圖與位移-時間圖，並練習橫波核心概念與 DSE 題目。" />
+<script>(function(){try{const q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="zh"){localStorage.setItem("hkdse-vc-ui-lang",q);localStorage.setItem("transverse-waves-lang",q);}const l=localStorage.getItem("hkdse-vc-ui-lang")||localStorage.getItem("transverse-waves-lang");const lang=l==="en"?"en":"zh";document.documentElement.setAttribute("data-ui-lang",lang);document.documentElement.lang=lang==="en"?"en":"zh-Hant";}catch(e){document.documentElement.setAttribute("data-ui-lang","zh");}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<meta name="color-scheme" content="light only">
+<style>:root{color-scheme:light}</style>
+<style>
+
+    #transverse-waves-app{
+      --bg-page: #f0f7f2;
+      --bg-card: #ffffff;
+      --bg-soft: #e6f3ea;
+      --bg-accent-soft: #fff4eb;
+      --primary: #1b5e20;
+      --primary-hover: #144718;
+      --primary-light: #2e7d32;
+      --accent: #e65100;
+      --border: #c5dfd0;
+      --text-main: #1c2e22;
+      --text-muted: #4a6354;
+      --shadow: 0 4px 14px rgba(27, 94, 32, 0.08);
+      --radius: 14px;
+    }
+
+    #transverse-waves-app, #transverse-waves-app *{
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    #transverse-waves-app{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    /* Header & Top Navigation */
+    #transverse-waves-app header{
+      background: linear-gradient(135deg, #1b5e20 0%, #266c2b 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    #transverse-waves-app .header-inner{
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #transverse-waves-app .brand{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #transverse-waves-app .brand-badge{
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    #transverse-waves-app .brand h1{
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    #transverse-waves-app .nav-right{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #transverse-waves-app .tabs{
+      display: flex;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    #transverse-waves-app .tab-btn{
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #transverse-waves-app .tab-btn:hover{
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    #transverse-waves-app .tab-btn.active{
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    #transverse-waves-app .lang-btn{
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    #transverse-waves-app .lang-btn:hover{
+      background: #e8f5e9;
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    #transverse-waves-app main{
+      max-width: 1200px;
+      margin: 22px auto 0;
+      padding: 0 18px;
+    }
+
+    #transverse-waves-app .tab-panel{
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    #transverse-waves-app .tab-panel.active{
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    #transverse-waves-app .card{
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    /* KPI / Readout Strip */
+    #transverse-waves-app .kpi-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    #transverse-waves-app .kpi-card{
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    #transverse-waves-app .kpi-card.highlight{
+      background: var(--bg-accent-soft);
+      border-color: #f7c9a6;
+    }
+
+    #transverse-waves-app .kpi-label{
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    #transverse-waves-app .kpi-card.highlight .kpi-label{
+      color: #8d4004;
+    }
+
+    #transverse-waves-app .kpi-value{
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #transverse-waves-app .kpi-card.highlight .kpi-value{
+      color: var(--accent);
+    }
+
+    #transverse-waves-app .kpi-unit{
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    #transverse-waves-app .motion-badge{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    #transverse-waves-app .motion-up{
+      color: #1565c0;
+      background: #e3f2fd;
+    }
+
+    #transverse-waves-app .motion-down{
+      color: #c62828;
+      background: #ffebee;
+    }
+
+    #transverse-waves-app .motion-rest{
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+    }
+
+    /* Canvas Headers */
+    #transverse-waves-app .canvas-header{
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      margin: -18px -20px 14px -20px;
+      padding: 11px 20px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #transverse-waves-app .canvas-title{
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+    }
+
+    #transverse-waves-app .dot-green{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    #transverse-waves-app .dot-orange{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    #transverse-waves-app .canvas-hint{
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    #transverse-waves-app .canvas-wrap{
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    #transverse-waves-app canvas{
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+      border-radius: 8px;
+    }
+
+    /* Transport & Controls */
+    #transverse-waves-app .transport-bar{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    #transverse-waves-app .btn-group{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #transverse-waves-app .btn{
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    #transverse-waves-app .btn:hover{
+      background: var(--bg-soft);
+      border-color: var(--primary-light);
+    }
+
+    #transverse-waves-app .btn-primary{
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    #transverse-waves-app .btn-primary:hover{
+      background: var(--primary-hover);
+    }
+
+    #transverse-waves-app .btn-quarter{
+      background: #fff8e1;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    #transverse-waves-app .btn-quarter:hover{
+      background: #fef3c7;
+    }
+
+    #transverse-waves-app .btn-neutral{
+      color: var(--text-muted);
+    }
+
+    #transverse-waves-app .dir-toggle{
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    #transverse-waves-app .dir-label{
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+
+    #transverse-waves-app .dir-btn{
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    #transverse-waves-app .dir-btn.active{
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Sliders & Toggles Grid */
+    #transverse-waves-app .controls-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    #transverse-waves-app .control-box{
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    #transverse-waves-app .control-top{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    #transverse-waves-app .control-val{
+      color: var(--primary);
+      background: #ffffff;
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #transverse-waves-app input[type="range"]{
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    #transverse-waves-app .overlays-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+    }
+
+    #transverse-waves-app .check-label{
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bg-page);
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    #transverse-waves-app .check-label input{
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    #transverse-waves-app .snap-group{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    #transverse-waves-app .snap-btn{
+      background: #ffffff;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #transverse-waves-app .snap-btn:hover{
+      background: #fef3c7;
+    }
+
+    /* Concepts Tab */
+    #transverse-waves-app .concept-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    #transverse-waves-app .concept-card h3{
+      color: var(--primary);
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-soft);
+    }
+
+    #transverse-waves-app .concept-card p, #transverse-waves-app .concept-card li{
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    #transverse-waves-app .concept-card ul{
+      padding-left: 20px;
+    }
+
+    #transverse-waves-app .formula-box{
+      background: var(--bg-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    #transverse-waves-app .concept-table{
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    #transverse-waves-app .concept-table th, #transverse-waves-app .concept-table td{
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+    }
+
+    #transverse-waves-app .concept-table th{
+      background: var(--bg-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Quiz Tab */
+    #transverse-waves-app .quiz-card{
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    #transverse-waves-app .quiz-q-header{
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    #transverse-waves-app .q-badge{
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    #transverse-waves-app .q-text{
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    #transverse-waves-app .quiz-svg-wrap{
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 16px;
+    }
+
+    #transverse-waves-app .quiz-svg-wrap svg{
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fbfdfb;
+    }
+
+    #transverse-waves-app .options-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    #transverse-waves-app .opt-btn{
+      text-align: left;
+      background: #f8fbf9;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    #transverse-waves-app .opt-btn:hover{
+      border-color: var(--primary);
+      background: var(--bg-soft);
+    }
+
+    #transverse-waves-app .opt-btn.selected{
+      border-color: var(--primary);
+      background: #dff0e4;
+      box-shadow: 0 0 0 2px rgba(27, 94, 32, 0.15);
+    }
+
+    #transverse-waves-app .opt-btn.correct{
+      border-color: #1b5e20;
+      background: #c8e6c9;
+      color: #0d3b12;
+    }
+
+    #transverse-waves-app .opt-btn.wrong{
+      border-color: #c62828;
+      background: #ffcdd2;
+      color: #7f0000;
+    }
+
+    #transverse-waves-app .explanation-box{
+      display: none;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      border-left: 4px solid var(--primary);
+      font-size: 0.93rem;
+    }
+
+    #transverse-waves-app .explanation-box.show{
+      display: block;
+    }
+
+    #transverse-waves-app .quiz-footer{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+    }
+
+    #transverse-waves-app .score-display{
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+  
+
+    /* Hub chrome: do not leak mint/green onto the site topnav. */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 300;
+      background: var(--surface, #ffffff);
+    }
+    #transverse-waves-app {
+      min-height: calc(100dvh - 3.5rem);
+      width: 100%;
+      background-color: #f0f7f2;
+      color: #1c2e22;
+    }
+    #transverse-waves-app .tw-back {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 18px 4px;
+    }
+    #transverse-waves-app .tw-back a {
+      color: #1c2e22;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.88rem;
+      display: inline-block;
+      padding: 2px 0 6px;
+      border-bottom: 0;
+    }
+    #transverse-waves-app .tw-back a:hover {
+      text-decoration: underline;
+      color: #1b5e20;
+    }
+    /* Keep the sim title bar usable, stuck just below the site topnav. */
+    #transverse-waves-app header {
+      position: sticky;
+      top: var(--tw-topnav-h, 3.5rem);
+      z-index: 40;
+    }
+    /* Site h1 typography would otherwise blow up the in-sim title. */
+    #transverse-waves-app .brand h1,
+    #transverse-waves-app header h1,
+    #transverse-waves-app h1 {
+      letter-spacing: normal;
+      text-wrap: initial;
+      line-height: 1.3;
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: "Noto Sans HK", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: inherit;
+    }
+    /* Site .badge is position:absolute and would pin pills to the topnav. */
+    #transverse-waves-app .badge,
+    #transverse-waves-app .brand-badge,
+    #transverse-waves-app .motion-badge,
+    #transverse-waves-app .q-badge {
+      position: static;
+      top: auto;
+      right: auto;
+      left: auto;
+      letter-spacing: normal;
+      text-transform: none;
+      z-index: auto;
+    }
+    #transverse-waves-app .brand-badge {
+      letter-spacing: 0.5px;
+    }
+
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Main">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="ui-zh">HKDSE虛擬教室</span><span class="ui-en">HKDSE Virtual Classroom</span></a>
+    <a href="../數學科.html"><span class="ui-zh">數學科</span><span class="ui-en">Maths</span></a>
+    <a href="../物理科.html"><span class="ui-zh">物理科</span><span class="ui-en">Physics</span></a>
+    <a href="../物理模擬實驗室.html" aria-current="page"><span class="ui-zh">物理模擬實驗室</span><span class="ui-en">Physics Simulation Lab</span></a>
+    <div class="lang-switch" role="group" aria-label="Language / 語言">
+      <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+<div id="transverse-waves-app">
+  <div class="tw-back">
+    <a href="../物理模擬實驗室.html"><span class="ui-zh">← 返回物理模擬實驗室</span><span class="ui-en">← Back to Physics Simulation Lab</span></a>
+  </div>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-badge">HKDSE PHYSICS</span>
+      <h1 data-i18n="appTitle">橫波模擬實驗</h1>
+    </div>
+    <div class="nav-right">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="lab" data-i18n="tabLab">互動實驗室</button>
+        <button class="tab-btn" data-tab="concepts" data-i18n="tabConcepts">核心概念與公式</button>
+        <button class="tab-btn" data-tab="quiz" data-i18n="tabQuiz">DSE 實戰練習</button>
+      </nav>
+      <button class="lang-btn" id="langToggle" title="Switch Language">
+        <span>🌐</span>
+        <span id="langLabel">中 / ENG</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: INTERACTIVE LAB -->
+  <section id="panel-lab" class="tab-panel active">
+    <!-- KPI Readouts -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiSpeed">波速 (v = fλ)</div>
+        <div class="kpi-value">
+          <span id="readoutSpeed">4.00</span>
+          <span class="kpi-unit">cm s⁻¹</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiPeriod">週期 (T = 1/f)</div>
+        <div class="kpi-value">
+          <span id="readoutPeriod">1.00</span>
+          <span class="kpi-unit">s</span>
+        </div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label" data-i18n="kpiDispP">質點 P 位移 (s)</div>
+        <div class="kpi-value">
+          <span id="readoutDispP">+0.00</span>
+          <span class="kpi-unit">cm</span>
+        </div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label" data-i18n="kpiMotionP">質點 P 瞬時運動方向</div>
+        <div class="kpi-value">
+          <span id="readoutMotionP" class="motion-badge motion-up">↑ 向上移動</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main s-x Canvas Card -->
+    <div class="card">
+      <div class="canvas-header">
+        <div class="canvas-title">
+          <span class="dot-green"></span>
+          <span data-i18n="sxTitle">橫波波形圖：位移 - 距離圖 (s - x 圖)</span>
+        </div>
+        <div class="canvas-hint">
+          <span class="dot-orange"></span>
+          <span data-i18n="sxHint">目標質點 P (可點擊畫布選取質點)</span>
+          <span> | t = <strong id="timeReadout">0.00</strong> s</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="sxCanvas" width="1120" height="330"></canvas>
+      </div>
+
+      <div class="transport-bar">
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnPlayPause">▶ 播放</button>
+          <button class="btn" id="btnStepBack" data-i18n="btnPrev">⏮ 上一刻 (-Δt)</button>
+          <button class="btn" id="btnStepForward" data-i18n="btnNext">⏭ 下一刻 (+Δt)</button>
+          <button class="btn btn-quarter" id="btnQuarterStep" data-i18n="btnQuarter">⏱ 特定下一刻 (+T/4)</button>
+          <button class="btn btn-neutral" id="btnReset" data-i18n="btnReset">↺ 重設</button>
+        </div>
+
+        <div class="dir-toggle">
+          <span class="dir-label" data-i18n="dirLabel">波傳播方向：</span>
+          <button class="dir-btn active" id="dirRight" data-i18n="dirRight">向右 (→)</button>
+          <button class="dir-btn" id="dirLeft" data-i18n="dirLeft">向左 (←)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameter Sliders & Overlays -->
+    <div class="card">
+      <div class="controls-grid">
+        <div class="control-box">
+          <div class="control-top">
+            <span data-i18n="lblAmp">振幅 (A)</span>
+            <span class="control-val"><span id="valAmp">1.5</span> cm</span>
+          </div>
+          <input type="range" id="sliderAmp" min="0.5" max="3.0" step="0.1" value="1.5" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <span data-i18n="lblWave">波長 (λ)</span>
+            <span class="control-val"><span id="valWave">4.0</span> cm</span>
+          </div>
+          <input type="range" id="sliderWave" min="2.0" max="8.0" step="0.5" value="4.0" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <span data-i18n="lblFreq">頻率 (f)</span>
+            <span class="control-val"><span id="valFreq">1.0</span> Hz</span>
+          </div>
+          <input type="range" id="sliderFreq" min="0.25" max="2.0" step="0.25" value="1.0" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <span data-i18n="lblPosP">質點 P 平衡位置 (x)</span>
+            <span class="control-val"><span id="valPosP">3.0</span> cm</span>
+          </div>
+          <input type="range" id="sliderPosP" min="0" max="18" step="0.5" value="3.0" />
+        </div>
+      </div>
+
+      <div class="overlays-row">
+        <label class="check-label">
+          <input type="checkbox" id="chkNextWave" checked />
+          <span data-i18n="chkNextWave">顯示下一刻虛線波形</span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="chkVelocity" />
+          <span data-i18n="chkVelocity">顯示質點垂直速度箭頭 (vᵧ)</span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="chkLabels" checked />
+          <span data-i18n="chkLabels">標示波峰、波谷、波長與振幅</span>
+        </label>
+
+        <div class="snap-group">
+          <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);" data-i18n="snapLabel">精準定位 P：</span>
+          <button class="snap-btn" id="snapCrest" data-i18n="snapCrest">波峰 (+A)</button>
+          <button class="snap-btn" id="snapEq" data-i18n="snapEq">平衡位置 (0)</button>
+          <button class="snap-btn" id="snapTrough" data-i18n="snapTrough">波谷 (-A)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- s-t History Graph Card -->
+    <div class="card">
+      <div class="canvas-header">
+        <div class="canvas-title">
+          <span class="dot-orange"></span>
+          <span data-i18n="stTitle">目標質點 P 振動歷史：位移 - 時間圖 (s - t 圖)</span>
+        </div>
+        <div class="canvas-hint" data-i18n="stHint">觀察質點 P 隨時間作簡諧振動（波峰與波谷處切線斜率為 0，即瞬時靜止）</div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="stCanvas" width="1120" height="230"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CORE CONCEPTS & FORMULAS (Pure Single-Language Mode, Symbol Brackets Preserved) -->
+  <section id="panel-concepts" class="tab-panel">
+    <div class="concept-grid" id="conceptsContainer"></div>
+  </section>
+
+  <!-- TAB 3: DSE PRACTICE QUIZ -->
+  <section id="panel-quiz" class="tab-panel">
+    <div id="quizContainer"></div>
+    <div class="quiz-footer">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnSubmitQuiz" data-i18n="btnSubmitQuiz">提交並檢查答案</button>
+        <button class="btn btn-neutral" id="btnResetQuiz" data-i18n="btnResetQuiz">重新作答</button>
+      </div>
+      <div class="score-display" id="quizScoreText"></div>
+    </div>
+  </section>
+</main>
+</div>
+<script src="../lang.js"></script>
+<script>
+
+  // ==========================================
+  // 1. Bilingual Dictionary (Pure ZH / Pure EN)
+  // ==========================================
+  const I18N = {
+    zh: {
+      appTitle: "橫波模擬實驗",
+      tabLab: "互動實驗室",
+      tabConcepts: "核心概念與公式",
+      tabQuiz: "DSE 實戰練習",
+      kpiSpeed: "波速 (v = fλ)",
+      kpiPeriod: "週期 (T = 1/f)",
+      kpiDispP: "質點 P 位移 (s)",
+      kpiMotionP: "質點 P 瞬時運動方向",
+      motionUp: "↑ 向上移動",
+      motionDown: "↓ 向下移動",
+      motionRest: "⏸ 瞬時靜止 (波峰/波谷)",
+      sxTitle: "橫波波形圖：位移 - 距離圖 (s - x 圖)",
+      sxHint: "目標質點 P (可點擊畫布選取質點)",
+      btnPlay: "▶ 播放",
+      btnPause: "⏸ 暫停",
+      btnPrev: "⏮ 上一刻 (-Δt)",
+      btnNext: "⏭ 下一刻 (+Δt)",
+      btnQuarter: "⏱ 特定下一刻 (+T/4)",
+      btnReset: "↺ 重設",
+      dirLabel: "波傳播方向：",
+      dirRight: "向右 (→)",
+      dirLeft: "向左 (←)",
+      lblAmp: "振幅 (A)",
+      lblWave: "波長 (λ)",
+      lblFreq: "頻率 (f)",
+      lblPosP: "質點 P 平衡位置 (x)",
+      chkNextWave: "顯示下一刻虛線波形",
+      chkVelocity: "顯示質點垂直速度箭頭 (vᵧ)",
+      chkLabels: "標示波峰、波谷、波長與振幅",
+      snapLabel: "精準定位 P：",
+      snapCrest: "波峰 (+A)",
+      snapEq: "平衡位置 (0)",
+      snapTrough: "波谷 (-A)",
+      stTitle: "目標質點 P 振動歷史：位移 - 時間圖 (s - t 圖)",
+      stHint: "觀察質點 P 隨時間作簡諧振動（波峰與波谷處切線斜率為 0，即瞬時靜止）",
+      canvasWaveDir: "波傳播方向",
+      canvasScaleSX: "每大格 = 1.0 cm | 細格 = 0.2 cm",
+      canvasScaleST: "橫軸每大格 = 1.0 s | 縱軸每大格 = 1.0 cm",
+      canvasDispAxis: "位移 s (cm)",
+      canvasDistAxis: "距離 x (cm)",
+      canvasTimeAxis: "時間 t (s)",
+      canvasCrest: "波峰",
+      canvasTrough: "波谷",
+      btnSubmitQuiz: "提交並檢查答案",
+      btnResetQuiz: "重新作答",
+      scorePrefix: "得分：",
+      quizAlertIncomplete: "請先完成所有題目再提交！"
+    },
+    en: {
+      appTitle: "Transverse Wave Simulation Lab",
+      tabLab: "Interactive Lab",
+      tabConcepts: "Core Concepts & Formulas",
+      tabQuiz: "DSE Practice Quiz",
+      kpiSpeed: "Wave Speed (v = fλ)",
+      kpiPeriod: "Period (T = 1/f)",
+      kpiDispP: "Particle P Displacement (s)",
+      kpiMotionP: "Instantaneous Motion of P",
+      motionUp: "↑ Moving Upward",
+      motionDown: "↓ Moving Downward",
+      motionRest: "⏸ Instantaneously at Rest (Crest/Trough)",
+      sxTitle: "Wave Profile: Displacement - Distance Graph (s - x Graph)",
+      sxHint: "Target Particle P (Click canvas to select particle)",
+      btnPlay: "▶ Play",
+      btnPause: "⏸ Pause",
+      btnPrev: "⏮ Prev (-Δt)",
+      btnNext: "⏭ Next (+Δt)",
+      btnQuarter: "⏱ Quarter Step (+T/4)",
+      btnReset: "↺ Reset",
+      dirLabel: "Wave Travel:",
+      dirRight: "Right (→)",
+      dirLeft: "Left (←)",
+      lblAmp: "Amplitude (A)",
+      lblWave: "Wavelength (λ)",
+      lblFreq: "Frequency (f)",
+      lblPosP: "Particle P Equilibrium Position (x)",
+      chkNextWave: "Show Next-Instant Dashed Wave",
+      chkVelocity: "Show Vertical Velocity Arrows (vᵧ)",
+      chkLabels: "Label Crest, Trough, Wavelength & Amplitude",
+      snapLabel: "Snap P to:",
+      snapCrest: "Crest (+A)",
+      snapEq: "Equilibrium (0)",
+      snapTrough: "Trough (-A)",
+      stTitle: "Particle P Vibration History: Displacement - Time Graph (s - t Graph)",
+      stHint: "Particle P undergoes SHM over time (zero slope at crest/trough indicates instantaneous rest)",
+      canvasWaveDir: "Wave Travel Direction",
+      canvasScaleSX: "Major Grid = 1.0 cm | Minor = 0.2 cm",
+      canvasScaleST: "Time Major = 1.0 s | Disp. Major = 1.0 cm",
+      canvasDispAxis: "Displacement s (cm)",
+      canvasDistAxis: "Distance x (cm)",
+      canvasTimeAxis: "Time t (s)",
+      canvasCrest: "Crest",
+      canvasTrough: "Trough",
+      btnSubmitQuiz: "Submit & Check Answers",
+      btnResetQuiz: "Reset Quiz",
+      scorePrefix: "Score: ",
+      quizAlertIncomplete: "Please answer all questions before submitting!"
+    }
+  };
+
+  // Pure single-language Concepts Content (Chinese preserves symbol brackets only)
+  const CONCEPTS_HTML = {
+    zh: `
+      <div class="card concept-card">
+        <h3>1. 橫波的定義與基本特性</h3>
+        <ul>
+          <li><strong>定義：</strong>介質質點的振動方向與波的傳播方向<strong>互相垂直</strong>的波動，稱為橫波。</li>
+          <li><strong>能量傳遞：</strong>波把能量由波源向外傳遞，但介質質點只在各自的平衡位置附近作上下往復振動，<strong>不會隨波向前移動</strong>。</li>
+          <li><strong>常見例子：</strong>繩波、水面波以及所有電磁波（例如光波、無線電波）。</li>
+        </ul>
+      </div>
+
+      <div class="card concept-card">
+        <h3>2. 核心物理量與基本公式</h3>
+        <ul>
+          <li><strong>振幅 (A)：</strong>質點偏離平衡位置的最大位移，單位為米 (m) 或厘米 (cm)。振幅決定波所攜帶的能量。</li>
+          <li><strong>波長 (λ)：</strong>相鄰兩個同相質點（例如相鄰兩個波峰或兩個波谷）之間的距離。</li>
+          <li><strong>週期 (T) 與頻率 (f)：</strong>質點完成一次完整振動所需的時間為週期 (T)；每秒完成的完整振動次數為頻率 (f)，兩者互為倒數。</li>
+        </ul>
+        <div class="formula-box">
+          f = 1 / T &nbsp;&nbsp;|&nbsp;&nbsp; v = fλ = λ / T
+        </div>
+        <p><strong>注意：</strong>波的頻率 (f) 僅由波源決定；波速 (v) 則取決於介質的性質。</p>
+      </div>
+
+      <div class="card concept-card">
+        <h3>3. 兩種波動圖像的比較</h3>
+        <table class="concept-table">
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>位移－距離圖 (s - x 圖)</th>
+              <th>位移－時間圖 (s - t 圖)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>物理意義</strong></td>
+              <td>某一特定時刻所有質點的空間波形快照</td>
+              <td>單一指定質點隨時間變化的振動歷史</td>
+            </tr>
+            <tr>
+              <td><strong>直接讀取量</strong></td>
+              <td>振幅 (A)、波長 (λ)</td>
+              <td>振幅 (A)、週期 (T)</td>
+            </tr>
+            <tr>
+              <td><strong>斜率意義</strong></td>
+              <td>代表波形的陡峭程度（非質點速度）</td>
+              <td>代表該質點的瞬時垂直速度 (vᵧ)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card concept-card">
+        <h3>4. HKDSE 必考解題技巧</h3>
+        <ul>
+          <li><strong>下一刻位置法（判斷質點運動方向）：</strong>沿波的傳播方向將現有波形平移一小段距離，畫出下一刻的虛線波形；比較目標質點在原波形與虛線波形的垂直位置，即可得知質點正向上或向下移動。</li>
+          <li><strong>瞬時靜止位置：</strong>當質點抵達<strong>波峰 (+A)</strong> 或<strong>波谷 (-A)</strong> 時，其瞬時垂直速度 (vᵧ) 為零，處於<strong>瞬時靜止</strong>狀態；經過<strong>平衡位置 (s = 0)</strong> 時速率則達最大值。</li>
+          <li><strong>同相與反相：</strong>相距整數倍波長 (nλ) 的兩質點振動步調完全一致，稱為<strong>同相</strong>；相距半波長奇數倍 ((n + 0.5)λ) 的兩質點位移與運動方向永遠相反，稱為<strong>反相</strong>。</li>
+        </ul>
+      </div>
+    `,
+    en: `
+      <div class="card concept-card">
+        <h3>1. Definition & Nature of Transverse Waves</h3>
+        <ul>
+          <li><strong>Definition:</strong> A wave in which the direction of vibration of medium particles is <strong>perpendicular</strong> to the direction of wave propagation.</li>
+          <li><strong>Energy Transfer:</strong> Waves transfer energy away from the source without net transfer of matter; particles oscillate vertically about their equilibrium positions.</li>
+          <li><strong>Examples:</strong> Waves on a stretched string, water ripples, and all electromagnetic waves (e.g. light, radio waves).</li>
+        </ul>
+      </div>
+
+      <div class="card concept-card">
+        <h3>2. Key Quantities & Wave Equations</h3>
+        <ul>
+          <li><strong>Amplitude (A):</strong> The maximum displacement of a particle from its equilibrium position, determining the energy carried by the wave.</li>
+          <li><strong>Wavelength (λ):</strong> The minimum distance between two consecutive points vibrating in phase (e.g. crest to crest).</li>
+          <li><strong>Period (T) & Frequency (f):</strong> Period (T) is the time for one complete oscillation; frequency (f) is the number of oscillations per second.</li>
+        </ul>
+        <div class="formula-box">
+          f = 1 / T &nbsp;&nbsp;|&nbsp;&nbsp; v = fλ = λ / T
+        </div>
+        <p><strong>Key Rule:</strong> Frequency (f) is determined solely by the wave source, whereas wave speed (v) depends on the properties of the medium.</p>
+      </div>
+
+      <div class="card concept-card">
+        <h3>3. Comparison of Wave Graphs</h3>
+        <table class="concept-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Displacement - Distance (s - x)</th>
+              <th>Displacement - Time (s - t)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Physical Meaning</strong></td>
+              <td>Snapshot of all particles at one instant</td>
+              <td>Vibration history of one specific particle</td>
+            </tr>
+            <tr>
+              <td><strong>Direct Readings</strong></td>
+              <td>Amplitude (A), Wavelength (λ)</td>
+              <td>Amplitude (A), Period (T)</td>
+            </tr>
+            <tr>
+              <td><strong>Slope Meaning</strong></td>
+              <td>Steepness of waveform (not particle velocity)</td>
+              <td>Instantaneous vertical velocity (vᵧ) of the particle</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card concept-card">
+        <h3>4. HKDSE Exam Problem-Solving Strategies</h3>
+        <ul>
+          <li><strong>Next-Instant Profile Method:</strong> Sketch a dashed wave shifted slightly in the direction of wave travel. Compare the particle's current position with the dashed curve directly above or below it to find its motion direction.</li>
+          <li><strong>Instantaneous Rest:</strong> At the <strong>crest (+A)</strong> or <strong>trough (-A)</strong>, a particle reverses direction and is <strong>instantaneously at rest</strong> (vᵧ = 0). Speed is maximum at the equilibrium position (s = 0).</li>
+          <li><strong>In Phase vs Out of Phase:</strong> Particles separated by nλ vibrate <strong>in phase</strong>; particles separated by (n + 0.5)λ vibrate completely <strong>out of phase</strong>.</li>
+        </ul>
+      </div>
+    `
+  };
+
+  // ==========================================
+  // 2. Simulation State & Physics Engine
+  // ==========================================
+  const state = {
+    lang: "zh",
+    playing: false,
+    t: 0,
+    A: 1.5,          // cm
+    lambda: 4.0,     // cm
+    freq: 1.0,       // Hz
+    dir: 1,          // +1 = Right, -1 = Left
+    particleX: 3.0,  // cm
+    showNextWave: true,
+    showVelocity: false,
+    showLabels: true,
+    history: []      // { t, s }
+  };
+
+  const MAX_X = 18.0; // cm
+  const MAX_Y = 3.2;  // cm
+
+  // Phase function: theta(x, t) = 2*pi*(f*t - dir * x / lambda)
+  // s(x, t) = A * sin(theta)
+  // ds/dt = A * 2*pi*f * cos(theta)
+  function getPhase(x, t) {
+    return 2 * Math.PI * (state.freq * t - state.dir * (x / state.lambda));
+  }
+
+  function getDisplacement(x, t) {
+    return state.A * Math.sin(getPhase(x, t));
+  }
+
+  function getVerticalVelocity(x, t) {
+    return state.A * 2 * Math.PI * state.freq * Math.cos(getPhase(x, t));
+  }
+
+  // Exact rest check at crest or trough
+  function isParticleAtRest(x, t) {
+    const theta = getPhase(x, t);
+    const cosVal = Math.abs(Math.cos(theta));
+    const sVal = Math.abs(getDisplacement(x, t));
+    return cosVal < 0.035 || Math.abs(state.A - sVal) < 0.015;
+  }
+
+  function recordHistory() {
+    const s = getDisplacement(state.particleX, state.t);
+    state.history.push({ t: state.t, s });
+    // Keep last 8 seconds of history
+    while (state.history.length > 0 && state.t - state.history[0].t > 8.2) {
+      state.history.shift();
+    }
+  }
+
+  function resetHistory() {
+    state.history = [];
+    recordHistory();
+  }
+
+  // Advance time smoothly in micro-steps so s-t curve remains continuous
+  function advanceTimeSmoothly(deltaT) {
+    if (Math.abs(deltaT) < 1e-9) return;
+    const T = 1 / state.freq;
+    const maxStep = T / 32;
+    const steps = Math.max(1, Math.ceil(Math.abs(deltaT) / maxStep));
+    const dt = deltaT / steps;
+    for (let i = 0; i < steps; i++) {
+      state.t = Math.max(0, state.t + dt);
+      recordHistory();
+    }
+  }
+
+  // ==========================================
+  // 3. Canvas Rendering (High-Contrast Grid)
+  // ==========================================
+  const sxCanvas = document.getElementById("sxCanvas");
+  const sxCtx = sxCanvas.getContext("2d");
+  const stCanvas = document.getElementById("stCanvas");
+  const stCtx = stCanvas.getContext("2d");
+
+  function drawSXGraph() {
+    const W = sxCanvas.width;
+    const H = sxCanvas.height;
+    const padL = 68, padR = 34, padT = 38, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const midY = padT + plotH / 2;
+
+    const xToPx = (x) => padL + (x / MAX_X) * plotW;
+    const sToPy = (s) => midY - (s / MAX_Y) * (plotH / 2);
+
+    sxCtx.clearRect(0, 0, W, H);
+    sxCtx.fillStyle = "#ffffff";
+    sxCtx.fillRect(0, 0, W, H);
+
+    // High-contrast Physics Graph Paper Grid
+    // Minor grid: every 0.2 cm
+    sxCtx.lineWidth = 1;
+    sxCtx.strokeStyle = "#cde3d4";
+    sxCtx.beginPath();
+    for (let x = 0; x <= MAX_X + 0.001; x += 0.2) {
+      const px = Math.round(xToPx(x)) + 0.5;
+      sxCtx.moveTo(px, padT);
+      sxCtx.lineTo(px, padT + plotH);
+    }
+    for (let s = -3.0; s <= 3.001; s += 0.2) {
+      const py = Math.round(sToPy(s)) + 0.5;
+      sxCtx.moveTo(padL, py);
+      sxCtx.lineTo(padL + plotW, py);
+    }
+    sxCtx.stroke();
+
+    // Major grid: every 1.0 cm
+    sxCtx.lineWidth = 1.35;
+    sxCtx.strokeStyle = "#87b093";
+    sxCtx.beginPath();
+    for (let x = 0; x <= MAX_X + 0.001; x += 1.0) {
+      const px = Math.round(xToPx(x)) + 0.5;
+      sxCtx.moveTo(px, padT);
+      sxCtx.lineTo(px, padT + plotH);
+    }
+    for (let s = -3.0; s <= 3.001; s += 1.0) {
+      const py = Math.round(sToPy(s)) + 0.5;
+      sxCtx.moveTo(padL, py);
+      sxCtx.lineTo(padL + plotW, py);
+    }
+    sxCtx.stroke();
+
+    // Axes (x=0 and s=0)
+    sxCtx.lineWidth = 2.2;
+    sxCtx.strokeStyle = "#2d4736";
+    sxCtx.beginPath();
+    sxCtx.moveTo(padL, padT - 6);
+    sxCtx.lineTo(padL, padT + plotH + 6);
+    sxCtx.moveTo(padL, midY);
+    sxCtx.lineTo(padL + plotW, midY);
+    sxCtx.stroke();
+
+    // Axis Tick Labels
+    sxCtx.fillStyle = "#263d2e";
+    sxCtx.font = "bold 12px sans-serif";
+    sxCtx.textAlign = "right";
+    sxCtx.textBaseline = "middle";
+    for (let s = -3; s <= 3; s++) {
+      sxCtx.fillText(s.toString(), padL - 10, sToPy(s));
+    }
+
+    sxCtx.textAlign = "center";
+    sxCtx.textBaseline = "top";
+    for (let x = 0; x <= MAX_X; x += 1) {
+      sxCtx.font = x % 2 === 0 ? "bold 12px sans-serif" : "11px sans-serif";
+      sxCtx.fillStyle = x % 2 === 0 ? "#1c2e22" : "#516b5b";
+      sxCtx.fillText(x.toString(), xToPx(x), midY + 7);
+    }
+
+    // Top Annotations: Axis Titles, Wave Direction, Grid Scale
+    const dict = I18N[state.lang];
+    sxCtx.fillStyle = "#1b5e20";
+    sxCtx.font = "bold 13px sans-serif";
+    sxCtx.textAlign = "left";
+    sxCtx.textBaseline = "bottom";
+    sxCtx.fillText(dict.canvasDispAxis, 12, padT - 12);
+
+    sxCtx.textAlign = "right";
+    sxCtx.fillText(dict.canvasDistAxis, W - 12, midY + 28);
+
+    sxCtx.fillStyle = "#3a5a44";
+    sxCtx.font = "bold 12px sans-serif";
+    sxCtx.fillText(dict.canvasScaleSX, W - padR, padT - 12);
+
+    // Wave Propagation Arrow at Top Center
+    const arrowCenterX = padL + plotW * 0.5;
+    const arrowY = 18;
+    sxCtx.fillStyle = "#1b5e20";
+    sxCtx.textAlign = "center";
+    sxCtx.fillText(dict.canvasWaveDir, arrowCenterX, arrowY - 2);
+    sxCtx.strokeStyle = "#1b5e20";
+    sxCtx.lineWidth = 2.4;
+    const aStart = state.dir === 1 ? arrowCenterX - 52 : arrowCenterX + 52;
+    const aEnd = state.dir === 1 ? arrowCenterX + 52 : arrowCenterX - 52;
+    drawArrow(sxCtx, aStart, arrowY + 6, aEnd, arrowY + 6, "#1b5e20", 2.4);
+
+    // Next-Instant Dashed Wave (dt = T / 14)
+    if (state.showNextWave) {
+      const dtNext = (1 / state.freq) / 14;
+      sxCtx.save();
+      sxCtx.setLineDash([7, 5]);
+      sxCtx.strokeStyle = "rgba(230, 81, 0, 0.72)";
+      sxCtx.lineWidth = 2.2;
+      sxCtx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const x = (px / plotW) * MAX_X;
+        const s = getDisplacement(x, state.t + dtNext);
+        const py = sToPy(s);
+        if (px === 0) sxCtx.moveTo(padL + px, py);
+        else sxCtx.lineTo(padL + px, py);
+      }
+      sxCtx.stroke();
+      sxCtx.restore();
+    }
+
+    // Current Solid Wave Curve
+    sxCtx.strokeStyle = "#1b5e20";
+    sxCtx.lineWidth = 3.4;
+    sxCtx.beginPath();
+    for (let px = 0; px <= plotW; px += 2) {
+      const x = (px / plotW) * MAX_X;
+      const s = getDisplacement(x, state.t);
+      const py = sToPy(s);
+      if (px === 0) sxCtx.moveTo(padL + px, py);
+      else sxCtx.lineTo(padL + px, py);
+    }
+    sxCtx.stroke();
+
+    // Sample Medium Beads (every 0.5 cm)
+    for (let x = 0; x <= MAX_X + 0.001; x += 0.5) {
+      if (Math.abs(x - state.particleX) < 0.08) continue;
+      const px = xToPx(x);
+      const s = getDisplacement(x, state.t);
+      const py = sToPy(s);
+
+      // Velocity arrows on sample beads
+      if (state.showVelocity) {
+        const vy = getVerticalVelocity(x, state.t);
+        const maxVy = state.A * 2 * Math.PI * state.freq;
+        const normVy = maxVy > 0 ? vy / maxVy : 0;
+        if (Math.abs(normVy) > 0.06) {
+          const arrowLen = normVy * 34;
+          drawArrow(sxCtx, px, py, px, py - arrowLen, "#1565c0", 1.8);
+        }
+      }
+
+      sxCtx.fillStyle = "#1b5e20";
+      sxCtx.beginPath();
+      sxCtx.arc(px, py, 4.3, 0, Math.PI * 2);
+      sxCtx.fill();
+      sxCtx.strokeStyle = "#ffffff";
+      sxCtx.lineWidth = 1.2;
+      sxCtx.stroke();
+    }
+
+    // Labels: Crest, Trough, Wavelength, Amplitude
+    if (state.showLabels) {
+      drawWaveAnnotations(sxCtx, xToPx, sToPy, midY, dict);
+    }
+
+    // Target Particle P (Highlighted in Orange)
+    const pPx = xToPx(state.particleX);
+    const pDisp = getDisplacement(state.particleX, state.t);
+    const pPy = sToPy(pDisp);
+    const atRest = isParticleAtRest(state.particleX, state.t);
+
+    // Vertical guide line for Particle P
+    sxCtx.save();
+    sxCtx.setLineDash([5, 4]);
+    sxCtx.strokeStyle = "#e65100";
+    sxCtx.lineWidth = 1.8;
+    sxCtx.beginPath();
+    sxCtx.moveTo(pPx, sToPy(state.A + 0.35));
+    sxCtx.lineTo(pPx, sToPy(-state.A - 0.35));
+    sxCtx.stroke();
+    sxCtx.restore();
+
+    // Particle P Velocity Vector (Only drawn if NOT instantaneously at rest)
+    if (!atRest) {
+      const vyP = getVerticalVelocity(state.particleX, state.t);
+      const dirSign = vyP > 0 ? 1 : -1;
+      const vecLen = 36 * dirSign;
+      drawArrow(sxCtx, pPx, pPy, pPx, pPy - vecLen, "#e65100", 2.8);
+    }
+
+    // Particle P Circle
+    sxCtx.fillStyle = "#e65100";
+    sxCtx.beginPath();
+    sxCtx.arc(pPx, pPy, 8.2, 0, Math.PI * 2);
+    sxCtx.fill();
+    sxCtx.strokeStyle = "#ffffff";
+    sxCtx.lineWidth = 2.2;
+    sxCtx.stroke();
+
+    // Label P
+    sxCtx.fillStyle = "#c43e00";
+    sxCtx.font = "bold 15px sans-serif";
+    sxCtx.textAlign = "left";
+    sxCtx.textBaseline = "middle";
+    const pLabel = atRest ? "P (v = 0)" : "P";
+    sxCtx.fillText(pLabel, pPx + 12, pPy);
+  }
+
+  function drawWaveAnnotations(ctx, xToPx, sToPy, midY, dict) {
+    // Find first two crests inside [0.5, MAX_X - 0.5]
+    const crests = [];
+    const troughs = [];
+    for (let x = 0.2; x <= MAX_X - 0.2; x += 0.05) {
+      const sPrev = getDisplacement(x - 0.05, state.t);
+      const sCurr = getDisplacement(x, state.t);
+      const sNext = getDisplacement(x + 0.05, state.t);
+      if (sCurr >= sPrev && sCurr > sNext && sCurr > state.A * 0.95) {
+        if (crests.length === 0 || x - crests[crests.length - 1] > state.lambda * 0.5) {
+          crests.push(x);
+        }
+      }
+      if (sCurr <= sPrev && sCurr < sNext && sCurr < -state.A * 0.95) {
+        if (troughs.length === 0 || x - troughs[troughs.length - 1] > state.lambda * 0.5) {
+          troughs.push(x);
+        }
+      }
+    }
+
+    ctx.font = "bold 12px sans-serif";
+    if (crests.length > 0) {
+      const cx = xToPx(crests[0]);
+      const cy = sToPy(state.A);
+      ctx.fillStyle = "#1b5e20";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(dict.canvasCrest, cx, cy - 8);
+    }
+
+    if (troughs.length > 0) {
+      const tx = xToPx(troughs[0]);
+      const ty = sToPy(-state.A);
+      ctx.fillStyle = "#0277bd";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(dict.canvasTrough, tx, ty + 8);
+    }
+
+    // Wavelength bracket between first two crests
+    if (crests.length >= 2) {
+      const x1 = xToPx(crests[0]);
+      const x2 = xToPx(crests[1]);
+      const bracketY = Math.max(46, sToPy(state.A) - 26);
+      ctx.strokeStyle = "#00695c";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x1, bracketY - 6);
+      ctx.lineTo(x1, bracketY + 6);
+      ctx.moveTo(x2, bracketY - 6);
+      ctx.lineTo(x2, bracketY + 6);
+      ctx.stroke();
+      drawArrow(ctx, x1 + 2, bracketY, x2 - 2, bracketY, "#00695c", 1.8, true);
+
+      ctx.fillStyle = "#00695c";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(`λ = ${state.lambda.toFixed(1)} cm`, (x1 + x2) / 2, bracketY - 3);
+    }
+
+    // Amplitude arrow on last crest
+    if (crests.length > 0) {
+      const lastCrestX = crests[crests.length - 1];
+      const ax = xToPx(lastCrestX);
+      const ayTop = sToPy(state.A);
+      drawArrow(ctx, ax, midY, ax, ayTop + 2, "#6a1b9a", 2.0);
+      ctx.fillStyle = "#6a1b9a";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`A = ${state.A.toFixed(1)} cm`, ax + 7, (midY + ayTop) / 2);
+    }
+  }
+
+  function drawSTGraph() {
+    const W = stCanvas.width;
+    const H = stCanvas.height;
+    const padL = 68, padR = 34, padT = 30, padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const midY = padT + plotH / 2;
+
+    const WINDOW_T = 8.0; // seconds visible
+    const tStart = Math.max(0, state.t - WINDOW_T);
+    const tEnd = tStart + WINDOW_T;
+
+    const tToPx = (t) => padL + ((t - tStart) / WINDOW_T) * plotW;
+    const sToPy = (s) => midY - (s / MAX_Y) * (plotH / 2);
+
+    stCtx.clearRect(0, 0, W, H);
+    stCtx.fillStyle = "#ffffff";
+    stCtx.fillRect(0, 0, W, H);
+
+    // High-contrast Grid on s-t graph
+    stCtx.lineWidth = 1;
+    stCtx.strokeStyle = "#cde3d4";
+    stCtx.beginPath();
+    const firstMinorT = Math.ceil(tStart * 5) / 5;
+    for (let t = firstMinorT; t <= tEnd + 0.001; t += 0.2) {
+      const px = Math.round(tToPx(t)) + 0.5;
+      stCtx.moveTo(px, padT);
+      stCtx.lineTo(px, padT + plotH);
+    }
+    for (let s = -3.0; s <= 3.001; s += 0.5) {
+      const py = Math.round(sToPy(s)) + 0.5;
+      stCtx.moveTo(padL, py);
+      stCtx.lineTo(padL + plotW, py);
+    }
+    stCtx.stroke();
+
+    stCtx.lineWidth = 1.3;
+    stCtx.strokeStyle = "#87b093";
+    stCtx.beginPath();
+    const firstMajorT = Math.ceil(tStart);
+    for (let t = firstMajorT; t <= tEnd + 0.001; t += 1.0) {
+      const px = Math.round(tToPx(t)) + 0.5;
+      stCtx.moveTo(px, padT);
+      stCtx.lineTo(px, padT + plotH);
+    }
+    for (let s = -3.0; s <= 3.001; s += 1.0) {
+      const py = Math.round(sToPy(s)) + 0.5;
+      stCtx.moveTo(padL, py);
+      stCtx.lineTo(padL + plotW, py);
+    }
+    stCtx.stroke();
+
+    // Axes
+    stCtx.lineWidth = 2.0;
+    stCtx.strokeStyle = "#2d4736";
+    stCtx.beginPath();
+    stCtx.moveTo(padL, padT - 4);
+    stCtx.lineTo(padL, padT + plotH + 4);
+    stCtx.moveTo(padL, midY);
+    stCtx.lineTo(padL + plotW, midY);
+    stCtx.stroke();
+
+    // Labels
+    stCtx.fillStyle = "#263d2e";
+    stCtx.font = "bold 12px sans-serif";
+    stCtx.textAlign = "right";
+    stCtx.textBaseline = "middle";
+    for (let s = -3; s <= 3; s += 1) {
+      stCtx.fillText(s.toString(), padL - 10, sToPy(s));
+    }
+
+    stCtx.textAlign = "center";
+    stCtx.textBaseline = "top";
+    for (let t = firstMajorT; t <= tEnd + 0.001; t += 1.0) {
+      stCtx.fillText(t.toFixed(0), tToPx(t), midY + 6);
+    }
+
+    const dict = I18N[state.lang];
+    stCtx.fillStyle = "#1b5e20";
+    stCtx.textAlign = "left";
+    stCtx.textBaseline = "bottom";
+    stCtx.fillText(dict.canvasDispAxis, 12, padT - 8);
+
+    stCtx.textAlign = "right";
+    stCtx.fillText(dict.canvasTimeAxis, W - 12, midY + 24);
+
+    stCtx.fillStyle = "#3a5a44";
+    stCtx.font = "bold 12px sans-serif";
+    stCtx.fillText(dict.canvasScaleST, W - padR, padT - 8);
+
+    // Draw History Curve
+    if (state.history.length > 0) {
+      stCtx.strokeStyle = "#e65100";
+      stCtx.lineWidth = 3.0;
+      stCtx.beginPath();
+      let started = false;
+      for (const pt of state.history) {
+        if (pt.t < tStart) continue;
+        const px = tToPx(pt.t);
+        const py = sToPy(pt.s);
+        if (!started) {
+          stCtx.moveTo(px, py);
+          started = true;
+        } else {
+          stCtx.lineTo(px, py);
+        }
+      }
+      stCtx.stroke();
+
+      // Current Dot on s-t Curve
+      const last = state.history[state.history.length - 1];
+      const curPx = tToPx(last.t);
+      const curPy = sToPy(last.s);
+
+      // Horizontal tangent indicator if at crest/trough
+      if (isParticleAtRest(state.particleX, state.t)) {
+        stCtx.strokeStyle = "#b45309";
+        stCtx.lineWidth = 2.2;
+        stCtx.beginPath();
+        stCtx.moveTo(curPx - 24, curPy);
+        stCtx.lineTo(curPx + 24, curPy);
+        stCtx.stroke();
+      }
+
+      stCtx.fillStyle = "#e65100";
+      stCtx.beginPath();
+      stCtx.arc(curPx, curPy, 6.5, 0, Math.PI * 2);
+      stCtx.fill();
+      stCtx.strokeStyle = "#ffffff";
+      stCtx.lineWidth = 2;
+      stCtx.stroke();
+    }
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 2, doubleHead = false) {
+    const headLen = 8;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // End arrowhead
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+
+    if (doubleHead) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + headLen * Math.cos(angle - Math.PI / 6), y1 + headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x1 + headLen * Math.cos(angle + Math.PI / 6), y1 + headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function updateReadouts() {
+    const dict = I18N[state.lang];
+    const speed = state.freq * state.lambda;
+    const period = 1 / state.freq;
+    const dispP = getDisplacement(state.particleX, state.t);
+    const vyP = getVerticalVelocity(state.particleX, state.t);
+    const atRest = isParticleAtRest(state.particleX, state.t);
+
+    document.getElementById("readoutSpeed").textContent = speed.toFixed(2);
+    document.getElementById("readoutPeriod").textContent = period.toFixed(2);
+    document.getElementById("timeReadout").textContent = state.t.toFixed(2);
+
+    const cleanDisp = Math.abs(dispP) < 0.005 ? 0 : dispP;
+    const signStr = cleanDisp > 0 ? "+" : "";
+    document.getElementById("readoutDispP").textContent = `${signStr}${cleanDisp.toFixed(2)}`;
+
+    const motionBadge = document.getElementById("readoutMotionP");
+    motionBadge.className = "motion-badge";
+    if (atRest) {
+      motionBadge.classList.add("motion-rest");
+      motionBadge.textContent = dict.motionRest;
+    } else if (vyP > 0) {
+      motionBadge.classList.add("motion-up");
+      motionBadge.textContent = dict.motionUp;
+    } else {
+      motionBadge.classList.add("motion-down");
+      motionBadge.textContent = dict.motionDown;
+    }
+
+    const playBtn = document.getElementById("btnPlayPause");
+    playBtn.textContent = state.playing ? dict.btnPause : dict.btnPlay;
+  }
+
+  function renderAll() {
+    updateReadouts();
+    drawSXGraph();
+    drawSTGraph();
+  }
+
+  // ==========================================
+  // 4. Controls & Quarter-Period Snap Logic
+  // ==========================================
+  function setPlaying(play) {
+    state.playing = play;
+    updateReadouts();
+  }
+
+  document.getElementById("btnPlayPause").addEventListener("click", () => {
+    setPlaying(!state.playing);
+  });
+
+  document.getElementById("btnStepForward").addEventListener("click", () => {
+    setPlaying(false);
+    const dt = (1 / state.freq) / 16;
+    advanceTimeSmoothly(dt);
+    renderAll();
+  });
+
+  document.getElementById("btnStepBack").addEventListener("click", () => {
+    setPlaying(false);
+    const dt = -(1 / state.freq) / 16;
+    advanceTimeSmoothly(dt);
+    renderAll();
+  });
+
+  // Quarter-Period Step (+T/4) with guaranteed alignment to Equilibrium / Crest / Trough
+  document.getElementById("btnQuarterStep").addEventListener("click", () => {
+    setPlaying(false);
+    const T = 1 / state.freq;
+    const twoPi = 2 * Math.PI;
+    const halfPi = Math.PI / 2;
+
+    // Current phase normalized to [0, 2*pi)
+    const rawTheta = getPhase(state.particleX, state.t);
+    const normTheta = ((rawTheta % twoPi) + twoPi) % twoPi;
+
+    // Find next multiple of pi/2 strictly ahead in phase
+    const currentQuarterIdx = normTheta / halfPi;
+    const nearestIdx = Math.round(currentQuarterIdx);
+
+    let targetQuarterIdx;
+    if (Math.abs(currentQuarterIdx - nearestIdx) < 0.02) {
+      // Already aligned on Equilibrium / Crest / Trough -> advance exact 1/4 cycle
+      targetQuarterIdx = nearestIdx + 1;
+    } else {
+      // Off-grid intermediate position -> snap to next key node along motion direction
+      targetQuarterIdx = Math.ceil(currentQuarterIdx);
+    }
+
+    const targetTheta = targetQuarterIdx * halfPi;
+    const deltaTheta = targetTheta - normTheta;
+    const dt = (deltaTheta / twoPi) * T;
+
+    advanceTimeSmoothly(dt);
+    renderAll();
+  });
+
+  // Snap Particle P directly to Crest, Equilibrium, or Trough
+  function snapParticleToPhase(targetModTheta) {
+    setPlaying(false);
+    const T = 1 / state.freq;
+    const twoPi = 2 * Math.PI;
+    const rawTheta = getPhase(state.particleX, state.t);
+    const normTheta = ((rawTheta % twoPi) + twoPi) % twoPi;
+    let deltaTheta = targetModTheta - normTheta;
+    if (deltaTheta <= 0.01) deltaTheta += twoPi;
+    const dt = (deltaTheta / twoPi) * T;
+    advanceTimeSmoothly(dt);
+    renderAll();
+  }
+
+  document.getElementById("snapCrest").addEventListener("click", () => snapParticleToPhase(Math.PI / 2));
+  document.getElementById("snapEq").addEventListener("click", () => snapParticleToPhase(0));
+  document.getElementById("snapTrough").addEventListener("click", () => snapParticleToPhase(1.5 * Math.PI));
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    setPlaying(false);
+    state.t = 0;
+    resetHistory();
+    renderAll();
+  });
+
+  document.getElementById("dirRight").addEventListener("click", () => {
+    state.dir = 1;
+    document.getElementById("dirRight").classList.add("active");
+    document.getElementById("dirLeft").classList.remove("active");
+    renderAll();
+  });
+
+  document.getElementById("dirLeft").addEventListener("click", () => {
+    state.dir = -1;
+    document.getElementById("dirLeft").classList.add("active");
+    document.getElementById("dirRight").classList.remove("active");
+    renderAll();
+  });
+
+  // Sliders
+  document.getElementById("sliderAmp").addEventListener("input", (e) => {
+    state.A = parseFloat(e.target.value);
+    document.getElementById("valAmp").textContent = state.A.toFixed(1);
+    renderAll();
+  });
+
+  document.getElementById("sliderWave").addEventListener("input", (e) => {
+    state.lambda = parseFloat(e.target.value);
+    document.getElementById("valWave").textContent = state.lambda.toFixed(1);
+    renderAll();
+  });
+
+  document.getElementById("sliderFreq").addEventListener("input", (e) => {
+    state.freq = parseFloat(e.target.value);
+    document.getElementById("valFreq").textContent = state.freq.toFixed(2).replace(/\.00$/, ".0");
+    renderAll();
+  });
+
+  document.getElementById("sliderPosP").addEventListener("input", (e) => {
+    state.particleX = parseFloat(e.target.value);
+    document.getElementById("valPosP").textContent = state.particleX.toFixed(1);
+    resetHistory();
+    renderAll();
+  });
+
+  // Canvas Click to Pick Particle P
+  sxCanvas.addEventListener("click", (e) => {
+    const rect = sxCanvas.getBoundingClientRect();
+    const scaleX = sxCanvas.width / rect.width;
+    const clickPx = (e.clientX - rect.left) * scaleX;
+    const padL = 68, padR = 34;
+    const plotW = sxCanvas.width - padL - padR;
+    let xCm = ((clickPx - padL) / plotW) * MAX_X;
+    xCm = Math.max(0, Math.min(MAX_X, Math.round(xCm * 2) / 2));
+    state.particleX = xCm;
+    document.getElementById("sliderPosP").value = xCm;
+    document.getElementById("valPosP").textContent = xCm.toFixed(1);
+    resetHistory();
+    renderAll();
+  });
+
+  // Checkboxes
+  document.getElementById("chkNextWave").addEventListener("change", (e) => {
+    state.showNextWave = e.target.checked;
+    renderAll();
+  });
+  document.getElementById("chkVelocity").addEventListener("change", (e) => {
+    state.showVelocity = e.target.checked;
+    renderAll();
+  });
+  document.getElementById("chkLabels").addEventListener("change", (e) => {
+    state.showLabels = e.target.checked;
+    renderAll();
+  });
+
+  // ==========================================
+  // 5. DSE Practice Quiz (Exact Math SVG Engine)
+  // ==========================================
+  function buildExactWavePath(x0, yMid, width, ampPx, cycles, phaseShiftRad) {
+    let d = "";
+    const steps = 160;
+    for (let i = 0; i <= steps; i++) {
+      const ratio = i / steps;
+      const px = x0 + ratio * width;
+      const theta = ratio * cycles * 2 * Math.PI + phaseShiftRad;
+      const py = yMid - ampPx * Math.sin(theta);
+      d += (i === 0 ? `M ${px.toFixed(2)} ${py.toFixed(2)}` : ` L ${px.toFixed(2)} ${py.toFixed(2)}`);
+    }
+    return d;
+  }
+
+  function getExactWaveY(ratio, yMid, ampPx, cycles, phaseShiftRad) {
+    const theta = ratio * cycles * 2 * Math.PI + phaseShiftRad;
+    return yMid - ampPx * Math.sin(theta);
+  }
+
+  const QUIZ_DATA = [
+    {
+      id: "Q1",
+      zh: {
+        q: "如上圖所示，一列橫波正沿水平方向向右傳播。在圖示的一瞬，介質質點 P 和質點 Q 分別向哪個方向移動？",
+        opts: [
+          "A. 質點 P 向上移動；質點 Q 向下移動",
+          "B. 質點 P 向下移動；質點 Q 向上移動",
+          "C. 質點 P 向右移動；質點 Q 瞬時靜止",
+          "D. 質點 P 向上移動；質點 Q 瞬時靜止"
+        ],
+        exp: "正確答案為 D。利用「下一刻位置法」，將波形向右微移後，質點 P 位於新波形的下方，故 P 正向上移動；質點 Q 正處於波谷（最低點），瞬時垂直速度為零，故 Q 瞬時靜止。"
+      },
+      en: {
+        q: "As shown above, a transverse wave travels horizontally to the right. At the instant shown, in which directions are particles P and Q moving respectively?",
+        opts: [
+          "A. P moves upward; Q moves downward",
+          "B. P moves downward; Q moves upward",
+          "C. P moves to the right; Q is instantaneously at rest",
+          "D. P moves upward; Q is instantaneously at rest"
+        ],
+        exp: "Correct answer: D. By the next-instant profile method, shifting the wave slightly to the right places the new waveform above P, so P is moving upward. Particle Q is at a trough, where vertical velocity is zero, so Q is instantaneously at rest."
+      },
+      ans: 3,
+      renderSVG: (lang) => {
+        const x0 = 60, w = 360, yMid = 85, amp = 36, cycles = 1.75, phase = 0;
+        const pathD = buildExactWavePath(x0, yMid, w, amp, cycles, phase);
+        // P at ratio = 0.5 / 1.75 (equilibrium, going up when wave shifts right: theta = pi -> sin(pi)=0, d(sin)/dx = -1 -> shifts right makes s > 0)
+        const rP = 0.5 / 1.75;
+        const pxP = x0 + rP * w;
+        const pyP = getExactWaveY(rP, yMid, amp, cycles, phase);
+        // Q at ratio = 0.75 / 1.75 (exact trough: theta = 1.5*pi -> sin = -1)
+        const rQ = 0.75 / 1.75;
+        const pxQ = x0 + rQ * w;
+        const pyQ = getExactWaveY(rQ, yMid, amp, cycles, phase);
+        const dirLabel = lang === "zh" ? "波傳播方向" : "Wave Travel";
+        return `
+          <svg width="480" height="165" viewBox="0 0 480 165">
+            <text x="345" y="24" fill="#1b5e20" font-size="12" font-weight="bold" text-anchor="middle">${dirLabel}</text>
+            <line x1="305" y1="32" x2="380" y2="32" stroke="#1b5e20" stroke-width="2.5"/>
+            <polygon points="388,32 378,27 378,37" fill="#1b5e20"/>
+            <line x1="45" y1="${yMid}" x2="435" y2="${yMid}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <path d="${pathD}" fill="none" stroke="#1b5e20" stroke-width="3.2"/>
+            <circle cx="${pxP.toFixed(1)}" cy="${pyP.toFixed(1)}" r="6" fill="#e65100" stroke="#fff" stroke-width="1.5"/>
+            <text x="${(pxP + 10).toFixed(1)}" y="${(pyP - 8).toFixed(1)}" fill="#e65100" font-size="14" font-weight="bold">P</text>
+            <circle cx="${pxQ.toFixed(1)}" cy="${pyQ.toFixed(1)}" r="6" fill="#1565c0" stroke="#fff" stroke-width="1.5"/>
+            <text x="${pxQ.toFixed(1)}" y="${(pyQ + 20).toFixed(1)}" fill="#1565c0" font-size="14" font-weight="bold" text-anchor="middle">Q</text>
+          </svg>
+        `;
+      }
+    },
+    {
+      id: "Q2",
+      zh: {
+        q: "上圖顯示某橫波在某一時刻的位移－距離圖 (s - x 圖)。該橫波的振幅 (A) 和波長 (λ) 分別是多少？",
+        opts: [
+          "A. 振幅 = 4.0 cm；波長 = 4.0 cm",
+          "B. 振幅 = 2.0 cm；波長 = 4.0 cm",
+          "C. 振幅 = 2.0 cm；波長 = 8.0 cm",
+          "D. 振幅 = 4.0 cm；波長 = 8.0 cm"
+        ],
+        exp: "正確答案為 B。由圖可見，波峰相對於平衡位置的最大位移（振幅 A）為 2.0 cm；一個完整正弦波形佔橫軸距離（波長 λ）為 4.0 cm。"
+      },
+      en: {
+        q: "The graph above shows the displacement - distance (s - x) graph of a transverse wave at a certain instant. What are the amplitude (A) and wavelength (λ) of the wave?",
+        opts: [
+          "A. Amplitude = 4.0 cm; Wavelength = 4.0 cm",
+          "B. Amplitude = 2.0 cm; Wavelength = 4.0 cm",
+          "C. Amplitude = 2.0 cm; Wavelength = 8.0 cm",
+          "D. Amplitude = 4.0 cm; Wavelength = 8.0 cm"
+        ],
+        exp: "Correct answer: B. From the graph, the maximum displacement from the equilibrium position (amplitude A) is 2.0 cm, and the length of one complete wave cycle (wavelength λ) is 4.0 cm."
+      },
+      ans: 1,
+      renderSVG: (lang) => {
+        const x0 = 65, w = 360, yMid = 92, amp = 44, cycles = 2.0, phase = 0;
+        const pathD = buildExactWavePath(x0, yMid, w, amp, cycles, phase);
+        const yLbl = lang === "zh" ? "位移 s (cm)" : "Disp. s (cm)";
+        const xLbl = lang === "zh" ? "距離 x (cm)" : "Dist. x (cm)";
+        let gridLines = "";
+        for (let i = 0; i <= 8; i++) {
+          const gx = x0 + (i / 8) * w;
+          gridLines += `<line x1="${gx}" y1="36" x2="${gx}" y2="148" stroke="#9ec4ab" stroke-width="1"/>`;
+          if (i > 0) {
+            gridLines += `<text x="${gx}" y="${yMid + 15}" font-size="11" fill="#334155" text-anchor="middle">${i}</text>`;
+          }
+        }
+        [-2, -1, 1, 2].forEach(val => {
+          const gy = yMid - (val / 2) * amp;
+          gridLines += `<line x1="${x0}" y1="${gy}" x2="${x0 + w}" y2="${gy}" stroke="#9ec4ab" stroke-width="1"/>`;
+          gridLines += `<text x="${x0 - 8}" y="${gy + 4}" font-size="11" fill="#334155" text-anchor="end">${val}</text>`;
+        });
+        return `
+          <svg width="490" height="175" viewBox="0 0 490 175">
+            ${gridLines}
+            <line x1="${x0}" y1="30" x2="${x0}" y2="152" stroke="#1e293b" stroke-width="2"/>
+            <line x1="${x0}" y1="${yMid}" x2="${x0 + w + 10}" y2="${yMid}" stroke="#1e293b" stroke-width="2"/>
+            <path d="${pathD}" fill="none" stroke="#1b5e20" stroke-width="3"/>
+            <text x="14" y="22" fill="#1b5e20" font-size="12" font-weight="bold">${yLbl}</text>
+            <text x="476" y="${yMid + 16}" fill="#1b5e20" font-size="12" font-weight="bold" text-anchor="end">${xLbl}</text>
+          </svg>
+        `;
+      }
+    },
+    {
+      id: "Q3",
+      zh: {
+        q: "左圖為某橫波的位移－距離圖 (s - x 圖)，右圖為該波上某質點的位移－時間圖 (s - t 圖)。求該橫波的波速 (v)。",
+        opts: [
+          "A. 3.0 cm s⁻¹",
+          "B. 6.0 cm s⁻¹",
+          "C. 12.0 cm s⁻¹",
+          "D. 24.0 cm s⁻¹"
+        ],
+        exp: "正確答案為 C。由左圖讀出波長 λ = 6.0 cm；由右圖讀出週期 T = 0.5 s，故頻率 f = 1 / 0.5 = 2.0 Hz。波速 v = fλ = 2.0 × 6.0 = 12.0 cm s⁻¹。"
+      },
+      en: {
+        q: "The left graph shows the s - x graph of a transverse wave, and the right graph shows the s - t graph of a particle on the wave. Find the wave speed (v).",
+        opts: [
+          "A. 3.0 cm s⁻¹",
+          "B. 6.0 cm s⁻¹",
+          "C. 12.0 cm s⁻¹",
+          "D. 24.0 cm s⁻¹"
+        ],
+        exp: "Correct answer: C. From the left graph, wavelength λ = 6.0 cm. From the right graph, period T = 0.5 s, so frequency f = 1 / 0.5 = 2.0 Hz. Wave speed v = fλ = 2.0 × 6.0 = 12.0 cm s⁻¹."
+      },
+      ans: 2,
+      renderSVG: (lang) => {
+        const path1 = buildExactWavePath(45, 90, 180, 36, 1.5, 0);
+        const path2 = buildExactWavePath(295, 90, 180, 36, 2.0, 0);
+        const t1 = lang === "zh" ? "s - x 圖 (波形快照)" : "s - x Graph (Snapshot)";
+        const t2 = lang === "zh" ? "s - t 圖 (質點振動)" : "s - t Graph (Vibration)";
+        return `
+          <svg width="515" height="165" viewBox="0 0 515 165">
+            <text x="135" y="22" fill="#1b5e20" font-size="12" font-weight="bold" text-anchor="middle">${t1}</text>
+            <line x1="45" y1="42" x2="45" y2="138" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="45" y1="90" x2="232" y2="90" stroke="#1e293b" stroke-width="1.8"/>
+            <path d="${path1}" fill="none" stroke="#1b5e20" stroke-width="2.8"/>
+            <text x="105" y="105" font-size="11" fill="#334155" text-anchor="middle">3.0</text>
+            <text x="165" y="105" font-size="11" fill="#334155" text-anchor="middle">6.0</text>
+            <text x="225" y="105" font-size="11" fill="#334155" text-anchor="middle">9.0</text>
+            <text x="242" y="94" font-size="11" fill="#1b5e20" font-weight="bold">x (cm)</text>
+
+            <text x="385" y="22" fill="#e65100" font-size="12" font-weight="bold" text-anchor="middle">${t2}</text>
+            <line x1="295" y1="42" x2="295" y2="138" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="295" y1="90" x2="482" y2="90" stroke="#1e293b" stroke-width="1.8"/>
+            <path d="${path2}" fill="none" stroke="#e65100" stroke-width="2.8"/>
+            <text x="385" y="105" font-size="11" fill="#334155" text-anchor="middle">0.5</text>
+            <text x="475" y="105" font-size="11" fill="#334155" text-anchor="middle">1.0</text>
+            <text x="498" y="94" font-size="11" fill="#e65100" font-weight="bold">t (s)</text>
+          </svg>
+        `;
+      }
+    },
+    {
+      id: "Q4",
+      zh: {
+        q: "上圖標示了一列橫波上的四個質點 X、Y、Z 和 W。下列哪項關於這些質點振動相位關係的描述是正確的？",
+        opts: [
+          "A. 質點 X 與質點 Z 同相振動",
+          "B. 質點 X 與質點 Y 同相振動",
+          "C. 質點 Y 與質點 W 反相振動",
+          "D. 質點 Z 與質點 W 同相振動"
+        ],
+        exp: "正確答案為 A。質點 X 與 Z 均位於波峰且相距一個完整波長 (1.0λ)，故兩者同相振動；X 與 Y 相距半個波長 (0.5λ)，屬於反相；Y 與 W 相距 1.0λ，亦屬同相。"
+      },
+      en: {
+        q: "Four particles X, Y, Z, and W are marked on a transverse wave above. Which statement correctly describes their phase relationship?",
+        opts: [
+          "A. Particles X and Z vibrate in phase",
+          "B. Particles X and Y vibrate in phase",
+          "C. Particles Y and W vibrate out of phase",
+          "D. Particles Z and W vibrate in phase"
+        ],
+        exp: "Correct answer: A. Particles X and Z are both at crests separated by exactly one wavelength (1.0λ), so they vibrate in phase. X and Y are separated by 0.5λ (out of phase), while Y and W are separated by 1.0λ (in phase)."
+      },
+      ans: 0,
+      renderSVG: () => {
+        const x0 = 50, w = 380, yMid = 82, amp = 36, cycles = 2.0, phase = 0;
+        const pathD = buildExactWavePath(x0, yMid, w, amp, cycles, phase);
+        const pts = [
+          { label: "X", r: 0.25 / 2.0, dy: -12, color: "#1b5e20" },
+          { label: "Y", r: 0.75 / 2.0, dy: 20,  color: "#1565c0" },
+          { label: "Z", r: 1.25 / 2.0, dy: -12, color: "#1b5e20" },
+          { label: "W", r: 1.75 / 2.0, dy: 20,  color: "#1565c0" }
+        ];
+        const dots = pts.map(p => {
+          const px = x0 + p.r * w;
+          const py = getExactWaveY(p.r, yMid, amp, cycles, phase);
+          return `
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${p.color}" stroke="#fff" stroke-width="1.5"/>
+            <text x="${px.toFixed(1)}" y="${(py + p.dy).toFixed(1)}" fill="${p.color}" font-size="13" font-weight="bold" text-anchor="middle">${p.label}</text>
+          `;
+        }).join("");
+        return `
+          <svg width="480" height="160" viewBox="0 0 480 160">
+            <line x1="35" y1="${yMid}" x2="445" y2="${yMid}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <path d="${pathD}" fill="none" stroke="#1b5e20" stroke-width="3"/>
+            ${dots}
+          </svg>
+        `;
+      }
+    },
+    {
+      id: "Q5",
+      zh: {
+        q: "如上圖所示，一列簡諧橫波正沿繩子向右傳播。在圖示的一瞬，位於波峰的質點 M 與位於平衡位置的質點 N 相比，下列哪項敘述正確？",
+        opts: [
+          "A. 質點 M 的振幅大於質點 N 的振幅",
+          "B. 質點 M 瞬時靜止，而質點 N 的垂直速率達最大值",
+          "C. 質點 M 的垂直速率達最大值，而質點 N 瞬時靜止",
+          "D. 質點 M 與質點 N 正向相反的水平方向移動"
+        ],
+        exp: "正確答案為 B。簡諧橫波上所有介質質點的振幅均相同；在波峰處（質點 M），質點正反轉方向，瞬時垂直速率為零（瞬時靜止）；而在平衡位置處（質點 N），質點垂直速率達最大值。"
+      },
+      en: {
+        q: "A sinusoidal transverse wave travels to the right along a rope as shown above. At the instant shown, which statement comparing particle M (at a crest) and particle N (at equilibrium) is correct?",
+        opts: [
+          "A. Particle M has a greater amplitude than particle N",
+          "B. Particle M is instantaneously at rest, while particle N has maximum vertical speed",
+          "C. Particle M has maximum vertical speed, while particle N is instantaneously at rest",
+          "D. Particles M and N move horizontally in opposite directions"
+        ],
+        exp: "Correct answer: B. All particles on a sinusoidal transverse wave share the same amplitude. At a crest (particle M), the particle reverses direction and is instantaneously at rest (vᵧ = 0), whereas at the equilibrium position (particle N), vertical speed is maximum."
+      },
+      ans: 1,
+      renderSVG: (lang) => {
+        const x0 = 55, w = 370, yMid = 85, amp = 36, cycles = 1.5, phase = 0;
+        const pathD = buildExactWavePath(x0, yMid, w, amp, cycles, phase);
+        const rM = 0.25 / 1.5; // Crest
+        const pxM = x0 + rM * w;
+        const pyM = getExactWaveY(rM, yMid, amp, cycles, phase);
+        const rN = 1.0 / 1.5;  // Equilibrium
+        const pxN = x0 + rN * w;
+        const pyN = getExactWaveY(rN, yMid, amp, cycles, phase);
+        const dirLabel = lang === "zh" ? "波傳播方向" : "Wave Travel";
+        return `
+          <svg width="480" height="160" viewBox="0 0 480 160">
+            <text x="345" y="22" fill="#1b5e20" font-size="12" font-weight="bold" text-anchor="middle">${dirLabel}</text>
+            <line x1="305" y1="30" x2="380" y2="30" stroke="#1b5e20" stroke-width="2.5"/>
+            <polygon points="388,30 378,25 378,35" fill="#1b5e20"/>
+            <line x1="40" y1="${yMid}" x2="440" y2="${yMid}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <path d="${pathD}" fill="none" stroke="#1b5e20" stroke-width="3"/>
+            <circle cx="${pxM.toFixed(1)}" cy="${pyM.toFixed(1)}" r="6" fill="#e65100" stroke="#fff" stroke-width="1.5"/>
+            <text x="${pxM.toFixed(1)}" y="${(pyM - 12).toFixed(1)}" fill="#e65100" font-size="14" font-weight="bold" text-anchor="middle">M</text>
+            <circle cx="${pxN.toFixed(1)}" cy="${pyN.toFixed(1)}" r="6" fill="#1565c0" stroke="#fff" stroke-width="1.5"/>
+            <text x="${(pxN + 12).toFixed(1)}" y="${(pyN - 8).toFixed(1)}" fill="#1565c0" font-size="14" font-weight="bold">N</text>
+          </svg>
+        `;
+      }
+    }
+  ];
+
+  const userAnswers = new Array(QUIZ_DATA.length).fill(null);
+  let quizSubmitted = false;
+
+  function renderQuiz() {
+    const container = document.getElementById("quizContainer");
+    const lang = state.lang;
+    container.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+      const content = item[lang];
+      const optsHtml = content.opts.map((optText, oIdx) => {
+        let cls = "opt-btn";
+        if (userAnswers[qIdx] === oIdx) cls += " selected";
+        if (quizSubmitted) {
+          if (oIdx === item.ans) cls += " correct";
+          else if (userAnswers[qIdx] === oIdx && oIdx !== item.ans) cls += " wrong";
+        }
+        return `<button class="${cls}" data-q="${qIdx}" data-o="${oIdx}">${optText}</button>`;
+      }).join("");
+
+      return `
+        <div class="quiz-card">
+          <div class="quiz-q-header">
+            <span class="q-badge">${item.id}</span>
+            <div class="q-text">${content.q}</div>
+          </div>
+          <div class="quiz-svg-wrap">${item.renderSVG(lang)}</div>
+          <div class="options-grid">${optsHtml}</div>
+          <div class="explanation-box ${quizSubmitted ? "show" : ""}">${content.exp}</div>
+        </div>
+      `;
+    }).join("");
+
+    // Bind option clicks
+    container.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (quizSubmitted) return;
+        const q = parseInt(btn.dataset.q, 10);
+        const o = parseInt(btn.dataset.o, 10);
+        userAnswers[q] = o;
+        renderQuiz();
+      });
+    });
+
+    updateQuizScoreDisplay();
+  }
+
+  function updateQuizScoreDisplay() {
+    const scoreEl = document.getElementById("quizScoreText");
+    if (!quizSubmitted) {
+      scoreEl.textContent = "";
+      return;
+    }
+    let correctCount = 0;
+    QUIZ_DATA.forEach((item, idx) => {
+      if (userAnswers[idx] === item.ans) correctCount++;
+    });
+    scoreEl.textContent = `${I18N[state.lang].scorePrefix}${correctCount} / ${QUIZ_DATA.length}`;
+  }
+
+  document.getElementById("btnSubmitQuiz").addEventListener("click", () => {
+    if (userAnswers.some(a => a === null)) {
+      alert(I18N[state.lang].quizAlertIncomplete);
+      return;
+    }
+    quizSubmitted = true;
+    renderQuiz();
+  });
+
+  document.getElementById("btnResetQuiz").addEventListener("click", () => {
+    userAnswers.fill(null);
+    quizSubmitted = false;
+    renderQuiz();
+  });
+
+  // ==========================================
+  // 6. Tab Navigation & Language Switching
+  // ==========================================
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+
+
+  const LANG_KEY = 'transverse-waves-lang';
+  const TITLE_ZH = '橫波模擬實驗 — HKDSE虛擬教室';
+  const TITLE_EN = 'Transverse Wave Simulation — HKDSE Virtual Classroom';
+
+  function setPageLangAttrs() {
+    const lang = state.lang === 'en' ? 'en' : 'zh';
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    document.documentElement.setAttribute('data-ui-lang', lang);
+    document.title = lang === 'en' ? TITLE_EN : TITLE_ZH;
+    const label = document.getElementById('langLabel');
+    if (label) label.textContent = lang === 'en' ? 'EN / 中' : '中 / ENG';
+  }
+
+  function setUiLang(next, fromSite) {
+    state.lang = next === 'en' ? 'en' : 'zh';
+    try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+    setPageLangAttrs();
+    if (typeof applyLanguage === 'function') applyLanguage();
+    // Call lang.js set() so the site topnav pressed state follows.
+    // Do not write hkdse-vc-ui-lang before set() — if get() already matches,
+    // some lang.js versions treat set() as a no-op and skip the topnav update.
+    if (!fromSite && window.HKDSE_UI_LANG) {
+      window.HKDSE_UI_LANG.set(state.lang);
+    }
+  }
+
+  function syncStickyHeaderOffset() {
+    const nav = document.querySelector('.topnav');
+    const h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 56;
+    document.documentElement.style.setProperty('--tw-topnav-h', h + 'px');
+  }
+
+  function applyLanguage() {
+    const dict = I18N[state.lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.getElementById("conceptsContainer").innerHTML = CONCEPTS_HTML[state.lang];
+    renderQuiz();
+    renderAll();
+  }
+
+  document.getElementById("langToggle").addEventListener("click", () => {
+    setUiLang(state.lang === "zh" ? "en" : "zh");
+  });
+
+  document.addEventListener("ui-lang-change", e => {
+    const next = (e.detail && e.detail.lang === "en") ? "en" : "zh";
+    if (next !== state.lang) setUiLang(next, true);
+  });
+
+  window.addEventListener("resize", syncStickyHeaderOffset);
+
+  // ==========================================
+  // 7. Main Animation Loop
+  // ==========================================
+  let lastFrameTime = null;
+  function animationLoop(timestamp) {
+    if (lastFrameTime !== null && state.playing) {
+      const elapsedSec = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      state.t += elapsedSec;
+      recordHistory();
+      renderAll();
+    }
+    lastFrameTime = timestamp;
+    requestAnimationFrame(animationLoop);
+  }
+
+  // Initialize
+  resetHistory();
+  syncStickyHeaderOffset();
+  (function initLangFromSite() {
+    let initial = "zh";
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q === "en" || q === "zh") initial = q;
+      else if (window.HKDSE_UI_LANG) initial = window.HKDSE_UI_LANG.get();
+      else {
+        const stored = localStorage.getItem("hkdse-vc-ui-lang") || localStorage.getItem(LANG_KEY);
+        if (stored === "en" || stored === "zh") initial = stored;
+      }
+    } catch (e) {}
+    setUiLang(initial, true);
+  })();
+  requestAnimationFrame(animationLoop);
+
+</script>
+</body>
+</html>

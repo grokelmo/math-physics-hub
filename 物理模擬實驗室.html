@@ -129,6 +129,13 @@ const SIMS = [
     descZh: "觀察粒子左右振動與密部、疏部的傳播（波向右傳播）",
     descEn: "Observe longitudinal particle oscillation and the propagation of compressions and rarefactions",
     topic: "wave", kindZh: "練習", kindEn: "Practice", icon: "longitudinal"
+  },
+  {
+    file: "simulation/transverse-waves.html",
+    titleZh: "橫波", titleEn: "Transverse Waves",
+    descZh: "觀察質點上下振動，以及位移-距離圖與位移-時間圖",
+    descEn: "Observe vertical particle oscillation on displacement–distance and displacement–time graphs",
+    topic: "wave", kindZh: "練習", kindEn: "Practice", icon: "transverse"
   }
 ];
 
@@ -148,7 +155,8 @@ const ICONS = {
   mirror: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)"><line x1="34" y1="8" x2="34" y2="48" stroke="currentColor" stroke-width="2.4"/><g stroke="currentColor" stroke-width="1.2" opacity=".5"><line x1="34" y1="12" x2="39" y2="8"/><line x1="34" y1="20" x2="39" y2="16"/><line x1="34" y1="28" x2="39" y2="24"/><line x1="34" y1="36" x2="39" y2="32"/><line x1="34" y1="44" x2="39" y2="40"/></g><line x1="12" y1="38" x2="12" y2="22" stroke="currentColor" stroke-width="2"/><polyline points="9,26 12,22 15,26" stroke="currentColor" stroke-width="2"/><path d="M12 22 L34 30 L14 42" stroke="var(--ray)" stroke-width="2"/><line x1="34" y1="30" x2="50" y2="22" stroke="var(--ray)" stroke-width="1.4" stroke-dasharray="2.5 2.5" opacity=".8"/><path d="M8 44 q5 -4 10 0 q4 4 9 1" stroke="currentColor" stroke-width="1.6"/></svg>`,
   flask: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)"><path d="M20 11h16v9l9 22a7 7 0 0 1-6 11H17a7 7 0 0 1-6-11l9-22V11z" stroke="currentColor" stroke-width="2"/><path d="M20 11h16" stroke="currentColor" stroke-width="2.8"/><circle cx="28" cy="34" r="2" fill="currentColor"/></svg>`,
   diffraction: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)"><circle cx="22" cy="28" r="14" stroke="currentColor" stroke-width="1.6" opacity=".4"/><circle cx="22" cy="28" r="8" stroke="currentColor" stroke-width="1.5" opacity=".7"/><circle cx="22" cy="28" r="2.6" fill="currentColor"/><circle cx="34" cy="28" r="14" stroke="currentColor" stroke-width="1.6" opacity=".4"/><circle cx="34" cy="28" r="8" stroke="currentColor" stroke-width="1.5" opacity=".7"/><circle cx="34" cy="28" r="2.6" fill="currentColor"/></svg>`,
-  longitudinal: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)"><line x1="6" y1="28" x2="50" y2="28" stroke="currentColor" stroke-width="1.2" opacity=".35"/><circle cx="10" cy="28" r="2.5" fill="currentColor"/><circle cx="16.2" cy="28" r="2.5" fill="currentColor"/><circle cx="20.6" cy="28" r="2.5" fill="currentColor"/><circle cx="24.6" cy="28" r="2.5" fill="currentColor"/><circle cx="32.2" cy="28" r="2.5" fill="currentColor"/><circle cx="40.2" cy="28" r="2.5" fill="currentColor"/><circle cx="48" cy="28" r="2.5" fill="currentColor"/><path d="M16 40h18" stroke="currentColor" stroke-width="1.8"/><polyline points="30,35.5 36,40 30,44.5" stroke="currentColor" stroke-width="1.8"/></svg>`
+  longitudinal: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)"><line x1="6" y1="28" x2="50" y2="28" stroke="currentColor" stroke-width="1.2" opacity=".35"/><circle cx="10" cy="28" r="2.5" fill="currentColor"/><circle cx="16.2" cy="28" r="2.5" fill="currentColor"/><circle cx="20.6" cy="28" r="2.5" fill="currentColor"/><circle cx="24.6" cy="28" r="2.5" fill="currentColor"/><circle cx="32.2" cy="28" r="2.5" fill="currentColor"/><circle cx="40.2" cy="28" r="2.5" fill="currentColor"/><circle cx="48" cy="28" r="2.5" fill="currentColor"/><path d="M16 40h18" stroke="currentColor" stroke-width="1.8"/><polyline points="30,35.5 36,40 30,44.5" stroke="currentColor" stroke-width="1.8"/></svg>`,
+  transverse: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)"><line x1="6" y1="24" x2="50" y2="24" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M6 24 C12 24 14 12 20 12 S28 36 34 36 S42 24 50 24" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="12" r="2.5" fill="currentColor"/><circle cx="27" cy="24" r="2.5" fill="currentColor"/><circle cx="34" cy="36" r="2.5" fill="currentColor"/><path d="M16 44h18" stroke="currentColor" stroke-width="1.8"/><polyline points="30,39.5 36,44 30,48.5" stroke="currentColor" stroke-width="1.8"/></svg>`
 };
 
 const $ = id => document.getElementById(id);
