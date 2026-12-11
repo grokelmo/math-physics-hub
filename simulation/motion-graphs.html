@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ui-lang="zh" data-force-light>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>運動圖像小測試 — HKDSE虛擬教室</title>
+<meta name="description" content="觀察小車的運動，選出正確的 s-t、v-t 或 a-t 圖像。" />
+<script>(function(){try{const q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="zh"){localStorage.setItem("hkdse-vc-ui-lang",q);localStorage.setItem("motion-graphs-lang",q);}const l=localStorage.getItem("hkdse-vc-ui-lang")||localStorage.getItem("motion-graphs-lang");const lang=l==="en"?"en":"zh";document.documentElement.setAttribute("data-ui-lang",lang);document.documentElement.lang=lang==="en"?"en":"zh-Hant";}catch(e){document.documentElement.setAttribute("data-ui-lang","zh");}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+HK:wght@400;500;600;700;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<meta name="color-scheme" content="light only">
+<style>:root{color-scheme:light}</style>
+<style>
+    /* ===== Simulation styles, scoped under #motion-graphs-app ===== */
+    #motion-graphs-app {
+        --primary: #2c3e50;
+        --accent: #2980b9;
+        --success: #27ae60;
+        --danger: #c0392b;
+        --bg: #eef4ea;
+        font-family: 'Lexend', 'Noto Sans HK', 'Noto Sans TC', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--primary);
+        padding: 0 12px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        user-select: none;
+        min-height: calc(100dvh - 3.5rem);
+        width: 100%;
+    }
+    #motion-graphs-app *, #motion-graphs-app *::before, #motion-graphs-app *::after { box-sizing: border-box; }
+
+    /* Heading row + in-page language toggle (top right) */
+    #motion-graphs-app .mg-head {
+        width: 100%;
+        max-width: 1100px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 4px 14px;
+    }
+    #motion-graphs-app .mg-head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    #motion-graphs-app .mg-back a {
+        color: #2c3e50; text-decoration: none; font-weight: 650; font-size: 0.88rem;
+        display: inline-block; padding: 2px 0 4px;
+    }
+    #motion-graphs-app .mg-back a:hover { text-decoration: underline; color: #1b5e20; }
+    #motion-graphs-app h1.mg-title {
+        margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.25;
+        letter-spacing: normal; text-wrap: initial; color: #1f3b2d;
+        font-family: 'Noto Sans HK', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Lexend', sans-serif;
+    }
+    #motion-graphs-app .mg-lang-toggle {
+        flex: none;
+        margin-left: auto;
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #ffffff; color: #1f3b2d;
+        border: 2px solid #2e7d32; border-radius: 999px;
+        padding: 7px 16px; font-size: 0.95rem; font-weight: 700;
+        cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        font-family: inherit;
+        transition: background 0.2s, transform 0.15s;
+    }
+    #motion-graphs-app .mg-lang-toggle:hover { background: #e8f5e9; transform: translateY(-1px); }
+    #motion-graphs-app .mg-lang-toggle:focus-visible { outline: 3px solid #90caf9; outline-offset: 2px; }
+
+    /* CONTROL PANEL */
+    #motion-graphs-app .panel {
+        background: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        margin-bottom: 18px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+    }
+    #motion-graphs-app .panel .mode-label { color:#566573; font-size:0.95em; font-weight:600; margin-right:6px; }
+    #motion-graphs-app .btn {
+        padding: 8px 18px;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.98rem;
+        font-family: inherit;
+        transition: all 0.2s;
+        background: #dfe6e9;
+        color: #4d5656;
+    }
+    #motion-graphs-app .btn.active { background: var(--accent); color: white; }
+    #motion-graphs-app .btn-action { background: var(--success); color: white; }
+    #motion-graphs-app .btn-action:hover { background: #219150; }
+    #motion-graphs-app .panel-gap { width: 20px; }
+
+    /* SIMULATION STAGE */
+    #motion-graphs-app .stage-wrap { width: 100%; display: flex; justify-content: center; margin-bottom: 20px; }
+    #motion-graphs-app #stage {
+        width: 800px;
+        height: 250px;
+        flex: none;
+        border-radius: 8px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        position: relative;
+        overflow: hidden;
+        border: 4px solid #34495e;
+        background: #bfe3f7;
+        transform-origin: top center;
+    }
+
+    /* NEW BACKGROUND: seaside / harbour scene (self-contained SVG) */
+    #motion-graphs-app .bg-scene {
+        position: absolute; left: 0; top: 0; width: 100%; height: 180px;
+        display: block; pointer-events: none; z-index: 0;
+    }
+
+    /* ROAD & CAR */
+    #motion-graphs-app .road {
+        position: absolute; bottom: 0; width: 100%; height: 70px;
+        background: #555; border-top: 6px solid #f1c40f; z-index: 3;
+    }
+    /* Distance markers: larger, heavier, high contrast */
+    #motion-graphs-app .marker {
+        position: absolute; bottom: 72px;
+        font-size: 20px; font-weight: 900; line-height: 1.15;
+        color: #0d1b2a;
+        border-left: 3px solid #0d1b2a;
+        padding: 1px 6px 1px 5px;
+        background: rgba(255,255,255,0.92);
+        border-radius: 0 5px 5px 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        white-space: nowrap;
+        z-index: 4;
+        font-family: 'Lexend', 'Segoe UI', Arial, sans-serif;
+    }
+    /* Last marker: label sits to the left of its tick line so it is not clipped */
+    #motion-graphs-app .marker.marker-end {
+        transform: translateX(-100%);
+        border-left: none; border-right: 3px solid #0d1b2a;
+        padding: 1px 5px 1px 6px;
+        border-radius: 5px 0 0 5px;
+    }
+    #motion-graphs-app .marker.marker-end::after { left: auto; right: -3px; }
+    #motion-graphs-app .marker::after {
+        content: ""; position: absolute; left: -3px; bottom: -8px; width: 3px; height: 8px; background: #0d1b2a;
+    }
+    #motion-graphs-app #car-container {
+        position: absolute; bottom: 25px; width: 100px; height: 50px;
+        transform-origin: center bottom; z-index: 10;
+    }
+
+    /* TEXT UI */
+    #motion-graphs-app #instruction {
+        font-size: 1.4rem; font-weight: bold; text-align: center;
+        margin-bottom: 10px; color: var(--primary); min-height: 1.5em;
+        padding: 0 8px;
+    }
+
+    /* CHOICES GRID */
+    #motion-graphs-app .choices-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; width: 840px; max-width: 100%;
+        transition: all 0.3s;
+    }
+    /* A-T Layout (3 Columns) */
+    #motion-graphs-app .choices-grid.three-col {
+        grid-template-columns: repeat(3, 1fr); width: 630px;
+    }
+
+    #motion-graphs-app .choice-card {
+        background: white; border: 2px solid #bdc3c7; border-radius: 8px;
+        height: 220px; cursor: pointer; display: flex; flex-direction: column;
+        overflow: hidden; transition: transform 0.2s, border-color 0.2s;
+        position: relative;
+    }
+    #motion-graphs-app .choice-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    #motion-graphs-app .canvas-area {
+        flex-grow: 1; position: relative; border-bottom: 1px solid #eee; background: #fff;
+    }
+    #motion-graphs-app canvas { width: 100%; height: 100%; display: block; }
+    #motion-graphs-app .card-footer {
+        height: 40px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; font-weight: bold; background: #f9f9f9; color: #5d6d7e;
+    }
+
+    /* OVERLAY ICONS */
+    #motion-graphs-app .overlay-icon {
+        position: absolute;
+        top: 50%; left: 50%; transform: translate(-50%, -60%);
+        font-size: 5rem; opacity: 0;
+        pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 20;
+    }
+
+    #motion-graphs-app .hidden { display: none !important; }
+
+    /* FEEDBACK COLORS */
+    #motion-graphs-app .choice-card.correct { border-color: var(--success); }
+    #motion-graphs-app .choice-card.correct .card-footer { background: var(--success); color: white; }
+    #motion-graphs-app .choice-card.wrong { border-color: var(--danger); opacity: 0.7; }
+    #motion-graphs-app .choice-card.wrong .card-footer { background: var(--danger); color: white; }
+
+    /* Narrow screens: stack choices 2 per row, scale stage */
+    @media (max-width: 880px) {
+        #motion-graphs-app .choices-grid,
+        #motion-graphs-app .choices-grid.three-col { grid-template-columns: repeat(2, 1fr); width: 100%; max-width: 560px; }
+    }
+    @media (max-width: 520px) {
+        #motion-graphs-app .panel { border-radius: 18px; }
+        #motion-graphs-app h1.mg-title { font-size: 1.3rem; }
+    }
+
+    /* ===== Hub chrome: keep the site topnav in the site theme ===== */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 300;
+      background: var(--surface, #ffffff);
+    }
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Main">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="ui-zh">HKDSE虛擬教室</span><span class="ui-en">HKDSE Virtual Classroom</span></a>
+    <a href="../數學科.html"><span class="ui-zh">數學科</span><span class="ui-en">Maths</span></a>
+    <a href="../物理科.html"><span class="ui-zh">物理科</span><span class="ui-en">Physics</span></a>
+    <a href="../物理模擬實驗室.html" aria-current="page"><span class="ui-zh">物理模擬實驗室</span><span class="ui-en">Physics Simulation Lab</span></a>
+    <div class="lang-switch" role="group" aria-label="Language / 語言">
+      <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<div id="motion-graphs-app">
+  <div class="mg-head">
+    <div class="mg-head-left">
+      <div class="mg-back">
+        <a href="../物理模擬實驗室.html"><span class="ui-zh">← 返回物理模擬實驗室</span><span class="ui-en">← Back to Physics Simulation Lab</span></a>
+      </div>
+      <h1 class="mg-title"><span class="ui-zh">運動圖像小測試</span><span class="ui-en">Motion Graphs Mini Test</span></h1>
+    </div>
+    <button type="button" class="mg-lang-toggle" id="mgLangToggle" title="切換語言 / Switch language" aria-label="切換語言 / Switch language">
+      <span aria-hidden="true">🌐</span><span id="mgLangLabel">EN</span>
+    </button>
+  </div>
+
+    <div class="panel">
+        <span class="mode-label" data-i18n="mode">模式：</span>
+        <button class="btn active" data-mode="mix" onclick="setMode('mix', this)" data-i18n="mix">混合</button>
+        <button class="btn" data-mode="s-t" onclick="setMode('s-t', this)" data-i18n="onlySt">只限 s-t</button>
+        <button class="btn" data-mode="v-t" onclick="setMode('v-t', this)" data-i18n="onlyVt">只限 v-t</button>
+        <button class="btn" data-mode="a-t" onclick="setMode('a-t', this)" data-i18n="onlyAt">只限 a-t</button>
+        <div class="panel-gap"></div>
+        <button class="btn btn-action" onclick="initScenario()" data-i18n="newQ">▶ 新題目</button>
+        <button class="btn" onclick="replayMotion()" data-i18n="replay">↺ 重播</button>
+    </div>
+
+    <div id="instruction">載入中…</div>
+
+    <div class="stage-wrap">
+    <div id="stage">
+        <svg class="bg-scene" viewBox="0 0 800 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="mgSkyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffc98a"/>
+              <stop offset="0.55" stop-color="#ffe3b8"/>
+              <stop offset="1" stop-color="#fff4dc"/>
+            </linearGradient>
+            <linearGradient id="mgSeaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3fb6c9"/>
+              <stop offset="1" stop-color="#1f86a6"/>
+            </linearGradient>
+          </defs>
+          <!-- warm seaside sky -->
+          <rect x="0" y="0" width="800" height="180" fill="url(#mgSkyGrad)"/>
+          <!-- low sun over the sea -->
+          <circle cx="560" cy="50" r="24" fill="#ffb347" opacity="0.35"/>
+          <circle cx="560" cy="50" r="17" fill="#ff9f43"/>
+          <!-- clouds -->
+          <g fill="#ffffff" opacity="0.9">
+            <ellipse cx="150" cy="30" rx="32" ry="11"/><ellipse cx="172" cy="23" rx="20" ry="12"/><ellipse cx="128" cy="25" rx="16" ry="9"/>
+            <ellipse cx="380" cy="20" rx="26" ry="9"/><ellipse cx="396" cy="14" rx="16" ry="10"/>
+            <ellipse cx="720" cy="26" rx="28" ry="10"/><ellipse cx="738" cy="20" rx="17" ry="10"/>
+          </g>
+          <!-- seagulls -->
+          <g fill="none" stroke="#5d6d7e" stroke-width="2.2" stroke-linecap="round">
+            <path d="M250 48 q6 -6 12 0 q6 -6 12 0"/>
+            <path d="M290 34 q5 -5 10 0 q5 -5 10 0"/>
+            <path d="M470 30 q5 -5 10 0 q5 -5 10 0"/>
+          </g>
+          <!-- sea -->
+          <rect x="0" y="70" width="800" height="62" fill="url(#mgSeaGrad)"/>
+          <line x1="0" y1="70" x2="800" y2="70" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
+          <!-- distant islands -->
+          <path d="M20 70 Q60 52 105 70 Z" fill="#7fae8e" opacity="0.85"/>
+          <path d="M640 70 Q690 46 745 70 Z" fill="#7fae8e" opacity="0.85"/>
+          <!-- sailboats -->
+          <g>
+            <path d="M318 60 L318 40 L334 58 Z" fill="#ffffff"/>
+            <path d="M315 60 L315 44 L304 58 Z" fill="#ffe082"/>
+            <path d="M300 60 L338 60 L333 67 L305 67 Z" fill="#e74c3c" stroke="#b03a2e" stroke-width="1.2"/>
+            <path d="M690 58 L690 42 L703 56 Z" fill="#ffffff"/>
+            <path d="M676 58 L707 58 L703 64 L680 64 Z" fill="#5c6bc0"/>
+          </g>
+          <!-- wave lines -->
+          <g fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55" stroke-linecap="round">
+            <path d="M40 88 q10 -5 20 0 t20 0"/><path d="M200 96 q10 -5 20 0 t20 0"/><path d="M420 86 q10 -5 20 0 t20 0"/>
+            <path d="M600 94 q10 -5 20 0 t20 0"/><path d="M120 112 q10 -5 20 0 t20 0"/><path d="M500 110 q10 -5 20 0 t20 0"/>
+            <path d="M720 116 q10 -5 20 0 t20 0"/><path d="M330 118 q10 -5 20 0 t20 0"/>
+          </g>
+          <!-- sandy beach -->
+          <path d="M0 124 Q200 118 400 124 T800 122 L800 180 L0 180 Z" fill="#f6dfa6"/>
+          <path d="M0 124 Q200 118 400 124 T800 122" fill="none" stroke="#fff6dc" stroke-width="3" opacity="0.9"/>
+          <!-- palm tree (left) -->
+          <g>
+            <path d="M70 142 Q64 116 76 92" fill="none" stroke="#a0673b" stroke-width="6" stroke-linecap="round"/>
+            <g fill="#3fae5a" stroke="#2e8b4a" stroke-width="1">
+              <path d="M76 92 Q52 80 34 92 Q56 90 76 96 Z"/>
+              <path d="M76 92 Q60 70 44 66 Q62 78 76 95 Z"/>
+              <path d="M76 92 Q80 68 96 62 Q88 78 79 95 Z"/>
+              <path d="M76 92 Q100 80 118 90 Q98 90 78 96 Z"/>
+              <path d="M76 92 Q98 98 108 112 Q92 102 77 97 Z"/>
+            </g>
+            <circle cx="72" cy="94" r="3" fill="#8d5a2b"/><circle cx="80" cy="95" r="3" fill="#8d5a2b"/>
+          </g>
+          <!-- beach umbrella (right) -->
+          <g>
+            <line x1="700" y1="142" x2="706" y2="104" stroke="#8d6e63" stroke-width="3"/>
+            <path d="M676 108 Q704 84 734 106 Q724 102 719 107 Q712 101 706 106 Q699 101 692 107 Q684 103 676 108 Z" fill="#ff7043" stroke="#e64a19" stroke-width="1.2"/>
+            <path d="M690 105 Q704 90 719 104" fill="#fff3e0"/>
+          </g>
+          <!-- seashells on the sand -->
+          <g fill="#f8bbd0" stroke="#e48aa8" stroke-width="0.8">
+            <path d="M190 136 q5 -7 10 0 z"/><path d="M600 134 q5 -7 10 0 z"/>
+          </g>
+        </svg>
+        <div class="road"></div>
+        <div id="markers-container"></div>
+        <div id="car-container">
+            <svg viewBox="0 0 100 50" width="100" height="50" aria-hidden="true">
+                <!-- cute cartoon red Tesla Model S (facing right): low nose, long hood, fastback roof sloping to the rear -->
+                <path d="M4,36.5 C2.5,34 2.5,30.5 4,29 C5.5,27.8 8,27.3 11,27 C14,24.5 17,19 23,15 C30,10.3 38,8.3 47,8.3 C54,8.3 59.5,10.5 64,15 C66.5,17.5 68.5,19.5 71,20.8 C78,21.8 86,22.8 92,24.3 C96,25.3 98,27.3 98,30.5 C98,34 97.5,36.5 96,38 L94,39 L8,39 C5.5,39 4.5,38 4,36.5 Z" fill="#e74c3c" stroke="#b03a2e" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M17,23.5 C22,17 27.5,12.8 35,11.6 C40,10.8 52,10.8 57,12.2 C61,13.5 64.5,17 67.5,21 L68.5,23 Z" fill="#cdeefb" stroke="#8fb8cc" stroke-width="1" stroke-linejoin="round"/>
+                <path d="M44,11 L44.5,23" stroke="#b03a2e" stroke-width="1.5"/>
+                <path d="M40,27.5 L45.5,27.5" stroke="#a93226" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M22,26 Q45,25 66,26.3" fill="none" stroke="#f28b7d" stroke-width="0.9" opacity="0.9"/>
+                <path d="M89.5,24.2 Q94.5,25.2 97,27.6 L94.2,28.6 Q91.5,26.8 88.5,26 Z" fill="#fff8d0" stroke="#d9b23c" stroke-width="0.6"/>
+                <path d="M3.6,29.6 Q6.5,28.6 10,28.2 L9.4,30.6 Q6.2,30.8 3.4,31.4 Z" fill="#8e1b12"/>
+                <circle cx="25" cy="39" r="8" fill="#2d2d2d"/><circle cx="25" cy="39" r="4.2" fill="#cfd8dc"/><circle cx="25" cy="39" r="1.6" fill="#78909c"/>
+                <circle cx="75" cy="39" r="8" fill="#2d2d2d"/><circle cx="75" cy="39" r="4.2" fill="#cfd8dc"/><circle cx="75" cy="39" r="1.6" fill="#78909c"/>
+            </svg>
+        </div>
+    </div>
+    </div>
+
+    <div class="choices-grid" id="choices-area">
+        <div class="choice-card" id="card0" onclick="selectAnswer(0)">
+            <div class="canvas-area"><canvas id="canvas0"></canvas><div class="overlay-icon" id="icon0"></div></div>
+            <div class="card-footer" id="label0">A</div>
+        </div>
+        <div class="choice-card" id="card1" onclick="selectAnswer(1)">
+            <div class="canvas-area"><canvas id="canvas1"></canvas><div class="overlay-icon" id="icon1"></div></div>
+            <div class="card-footer" id="label1">B</div>
+        </div>
+        <div class="choice-card" id="card2" onclick="selectAnswer(2)">
+            <div class="canvas-area"><canvas id="canvas2"></canvas><div class="overlay-icon" id="icon2"></div></div>
+            <div class="card-footer" id="label2">C</div>
+        </div>
+        <div class="choice-card" id="card3" onclick="selectAnswer(3)">
+            <div class="canvas-area"><canvas id="canvas3"></canvas><div class="overlay-icon" id="icon3"></div></div>
+            <div class="card-footer" id="label3">D</div>
+        </div>
+    </div>
+</div>
+
+<script src="../lang.js"></script>
+<script>
+    // --- 0. LANGUAGE (default zh) ---
+    const LANG_KEY = 'motion-graphs-lang';
+    const TITLE_ZH = '運動圖像小測試 — HKDSE虛擬教室';
+    const TITLE_EN = 'Motion Graphs Mini Test — HKDSE Virtual Classroom';
+    const I18N = {
+        zh: {
+            mode: '模式：', mix: '混合', onlySt: '只限 s-t', onlyVt: '只限 v-t', onlyAt: '只限 a-t',
+            newQ: '▶ 新題目', replay: '↺ 重播',
+            loading: '載入中…',
+            which: '下列哪一個圖像最能描述這運動？',
+            selectType: '選出正確的 {type} 圖像。',
+            select: '選出正確的圖像。',
+            correctMsg: '正確！', incorrectMsg: '不正確。',
+            CORRECT: '正確', WRONG: '錯誤'
+        },
+        en: {
+            mode: 'MODE:', mix: 'Mix', onlySt: 'Only s-t', onlyVt: 'Only v-t', onlyAt: 'Only a-t',
+            newQ: '▶ New Question', replay: '↺ Replay',
+            loading: 'Loading...',
+            which: 'Which of the following graphs best describes the motion?',
+            selectType: 'Select the correct {type} graph.',
+            select: 'Select the correct graph.',
+            correctMsg: 'Correct!', incorrectMsg: 'Incorrect.',
+            CORRECT: 'CORRECT', WRONG: 'WRONG'
+        }
+    };
+    const langState = { lang: 'zh' };
+    // instruction is stored as a key so it can be re-rendered on language change
+    let instrState = { key: 'loading', color: null };
+    // answer feedback: { picked: idx, correct: idx } or null
+    let feedback = null;
+
+    function t(key) { return I18N[langState.lang][key]; }
+
+    function setInstr(key, color) {
+        instrState = { key: key, color: color || null };
+        renderInstr();
+    }
+    function renderInstr() {
+        const el = document.getElementById('instruction');
+        let s = t(instrState.key);
+        if (instrState.key === 'selectType') s = s.replace('{type}', state.mode.toUpperCase());
+        el.innerText = s;
+        el.style.color = instrState.color || "var(--primary)";
+    }
+
+    function renderFeedback() {
+        for (let i = 0; i < 4; i++) {
+            document.getElementById('label' + i).innerText = String.fromCharCode(65 + i);
+        }
+        if (!feedback) return;
+        document.getElementById('label' + feedback.correct).innerText = t('CORRECT');
+        if (feedback.picked !== feedback.correct) {
+            document.getElementById('label' + feedback.picked).innerText = t('WRONG');
+        }
+    }
+
+    function applyLanguage() {
+        const dict = I18N[langState.lang];
+        document.querySelectorAll("#motion-graphs-app [data-i18n]").forEach(el => {
+            const k = el.getAttribute("data-i18n");
+            if (dict[k]) el.textContent = dict[k];
+        });
+        const lab = document.getElementById('mgLangLabel');
+        if (lab) lab.textContent = langState.lang === 'en' ? '中文' : 'EN';
+        renderInstr();
+        renderFeedback();
+    }
+
+    function setPageLangAttrs() {
+        const lang = langState.lang === 'en' ? 'en' : 'zh';
+        document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+        document.documentElement.setAttribute('data-ui-lang', lang);
+        document.title = lang === 'en' ? TITLE_EN : TITLE_ZH;
+    }
+
+    function setUiLang(next, fromSite) {
+        langState.lang = next === 'en' ? 'en' : 'zh';
+        try { localStorage.setItem(LANG_KEY, langState.lang); } catch (e) {}
+        setPageLangAttrs();
+        applyLanguage();
+        // Call lang.js set() so the site topnav pressed state follows.
+        // Do not write hkdse-vc-ui-lang before set().
+        if (!fromSite && window.HKDSE_UI_LANG) {
+            window.HKDSE_UI_LANG.set(langState.lang);
+        }
+    }
+
+    document.getElementById("mgLangToggle").addEventListener("click", () => {
+        setUiLang(langState.lang === "zh" ? "en" : "zh");
+    });
+    document.addEventListener("ui-lang-change", e => {
+        const next = (e.detail && e.detail.lang === "en") ? "en" : "zh";
+        if (next !== langState.lang) setUiLang(next, true);
+    });
+
+    // --- 1. VISUAL PRIMITIVES ---
+    const SHAPES = {
+        FLAT_POS: 1,      
+        FLAT_NEG: 2,      
+        FLAT_ZERO: 3,     
+        
+        LINE_UP: 4,         // Generic / 
+        LINE_DOWN: 5,       // Generic \ 
+        
+        LINE_UP_TO_ZERO: 6, // / ending at 0
+        LINE_DOWN_TO_ZERO: 7, // \ ending at 0
+        
+        CURVE_UP: 10,       // U
+        CURVE_DOWN: 11,     // n
+        
+        CURVE_UP_FLAT: 12,  // U flattening
+        CURVE_DOWN_FLAT: 13 // n flattening
+    };
+
+    // --- 2. CONFIG ---
+    const SCALE = 35; 
+    const CENTER_X = 400; 
+    const FPS = 60;
+    
+    // --- TRUTH TABLE ---
+    const SCENARIOS = [
+        {   // 0: Moves Right (Const V)
+            motion: { u: 3, a: 0, s0: -9, t: 4 },
+            correct: { 's-t': SHAPES.LINE_UP, 'v-t': SHAPES.FLAT_POS, 'a-t': SHAPES.FLAT_ZERO }
+        },
+        {   // 1: Moves Right (Const Accel)
+            motion: { u: 0, a: 1.5, s0: -9, t: 4 }, 
+            correct: { 's-t': SHAPES.CURVE_UP, 'v-t': SHAPES.LINE_UP, 'a-t': SHAPES.FLAT_POS }
+        },
+        {   // 2: Moves Right (Const Decel -> Stop)
+            motion: { u: 8, a: -2, s0: -9, t: 4 }, 
+            correct: { 's-t': SHAPES.CURVE_DOWN_FLAT, 'v-t': SHAPES.LINE_DOWN_TO_ZERO, 'a-t': SHAPES.FLAT_NEG }
+        },
+        {   // 3: Moves Left (Const V)
+            motion: { u: -3, a: 0, s0: 9, t: 4 },
+            correct: { 's-t': SHAPES.LINE_DOWN, 'v-t': SHAPES.FLAT_NEG, 'a-t': SHAPES.FLAT_ZERO }
+        },
+        {   // 4: Moves Left (Const Accel)
+            motion: { u: 0, a: -1.5, s0: 9, t: 4 },
+            correct: { 's-t': SHAPES.CURVE_DOWN, 'v-t': SHAPES.LINE_DOWN, 'a-t': SHAPES.FLAT_NEG }
+        },
+        {   // 5: Moves Left (Const Decel -> Stop)
+            motion: { u: -8, a: 2, s0: 9, t: 4 }, 
+            correct: { 's-t': SHAPES.CURVE_UP_FLAT, 'v-t': SHAPES.LINE_UP_TO_ZERO, 'a-t': SHAPES.FLAT_POS }
+        }
+    ];
+
+    let state = {
+        mode: 'mix',
+        currentScenario: null,
+        animating: false,
+        answered: false,
+        correctIdx: -1,
+        time: 0,
+        options: [] 
+    };
+
+    // --- 3. DOM ---
+    const carEl = document.getElementById('car-container');
+    const instructionEl = document.getElementById('instruction');
+    const markersEl = document.getElementById('markers-container');
+    const gridEl = document.getElementById('choices-area');
+
+    function initMarkers() {
+        markersEl.innerHTML = '';
+        for(let m = -10; m <= 10; m+=5) {
+            let mk = document.createElement('div');
+            mk.className = 'marker';
+            let leftPos = CENTER_X + (m * SCALE);
+            mk.style.left = leftPos + 'px';
+            mk.innerText = m + 'm';
+            if (m === 10) mk.classList.add('marker-end'); // keep "10m" fully inside the stage
+            markersEl.appendChild(mk);
+        }
+    }
+    initMarkers();
+
+    window.setMode = function(m, btn) {
+        state.mode = m;
+        document.querySelectorAll('#motion-graphs-app .panel .btn[data-mode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        initScenario();
+    };
+
+    // --- 4. GAME LOOP ---
+    window.initScenario = function() {
+        state.animating = false;
+        state.answered = false;
+        state.time = 0;
+        state.options = []; 
+        feedback = null;
+        resetCardsUI();
+
+        let rnd = Math.floor(Math.random() * 6);
+        state.currentScenario = SCENARIOS[rnd];
+        
+        generateOptionsData();
+        drawOptionsToCanvas();
+
+        if (state.mode === 'mix') {
+            setInstr("which");
+        } else {
+            setInstr("selectType");
+        }
+
+        state.animating = true;
+        requestAnimationFrame(animLoop);
+    };
+
+    window.replayMotion = function() {
+        if(state.answered) return;
+        state.time = 0;
+        state.animating = true;
+        requestAnimationFrame(animLoop);
+    };
+
+    function animLoop() {
+        if(!state.animating) return;
+        let dt = 1/FPS;
+        state.time += dt;
+
+        let m = state.currentScenario.motion;
+        let t = state.time;
+        
+        if(t >= m.t) {
+            t = m.t;
+            state.animating = false;
+            setInstr("select");
+        }
+
+        let v = m.u + (m.a * t);
+        if (t >= m.t && m.a !== 0 && Math.abs(m.u + m.a*m.t) < 0.1) v = 0;
+        let s = m.s0 + (m.u * t) + (0.5 * m.a * t * t);
+
+        let px = CENTER_X + (s * SCALE) - 50; 
+        carEl.style.left = px + 'px';
+
+        let dir = v;
+        if (Math.abs(v) < 0.01) dir = m.u; 
+        if (dir > 0) carEl.style.transform = "scaleX(1)";
+        else carEl.style.transform = "scaleX(-1)";
+
+        if(state.animating) requestAnimationFrame(animLoop);
+    }
+
+    // --- 5. GENERATOR (RESTRICTED A-T) ---
+
+    function generateOptionsData() {
+        let options = [];
+        let correctType, correctShape;
+
+        // A-T SPECIAL MODE
+        if (state.mode === 'a-t') {
+            gridEl.classList.add('three-col');
+            document.getElementById('card3').classList.add('hidden'); 
+            
+            correctType = 'a-t';
+            correctShape = state.currentScenario.correct['a-t'];
+            
+            let pool = [SHAPES.FLAT_ZERO, SHAPES.FLAT_POS, SHAPES.FLAT_NEG];
+            let allThree = pool.map(s => {
+                return { type: 'a-t', shape: s, isCorrect: (s === correctShape) };
+            });
+            allThree.sort(() => Math.random() - 0.5);
+            state.options = allThree;
+            state.correctIdx = state.options.findIndex(o => o.isCorrect);
+            return;
+        }
+
+        // MIX / OTHER MODES
+        gridEl.classList.remove('three-col');
+        document.getElementById('card3').classList.remove('hidden');
+
+        // 1. Correct Answer
+        if (state.mode === 'mix') {
+            let types = ['s-t', 'v-t', 'a-t'];
+            correctType = types[Math.floor(Math.random() * 3)];
+        } else {
+            correctType = state.mode;
+        }
+        correctShape = state.currentScenario.correct[correctType];
+        
+        options.push({ type: correctType, shape: correctShape, isCorrect: true });
+
+        // 2. Distractors
+        let availableTypes = (state.mode === 'mix') ? ['s-t', 'v-t', 'a-t'] : [state.mode];
+        let allShapeValues = Object.values(SHAPES);
+        // POOL FOR A-T Graphs ONLY
+        const AT_RESTRICTED_POOL = [SHAPES.FLAT_POS, SHAPES.FLAT_NEG, SHAPES.FLAT_ZERO];
+
+        let attempts = 0;
+        while(options.length < 4 && attempts < 2000) {
+            attempts++;
+            let dType = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+            let dShape;
+
+            // --- STRICT CONSTRAINT APPLIED HERE ---
+            if (dType === 'a-t') {
+                // If it is an a-t graph, ONLY pick from flat lines
+                dShape = AT_RESTRICTED_POOL[Math.floor(Math.random() * AT_RESTRICTED_POOL.length)];
+            } else {
+                // Otherwise, pick any shape
+                dShape = allShapeValues[Math.floor(Math.random() * allShapeValues.length)];
+            }
+            
+            // A. Factual Check
+            let trueShape = state.currentScenario.correct[dType];
+            if (dShape === trueShape) continue; 
+
+            // B. Uniqueness Check
+            let isDuplicate = options.some(o => o.type === dType && o.shape === dShape);
+            if (isDuplicate) continue; 
+
+            // Add valid distractor
+            options.push({ type: dType, shape: dShape, isCorrect: false });
+        }
+        
+        // Shuffle
+        state.correctIdx = Math.floor(Math.random() * 4);
+        [options[0], options[state.correctIdx]] = [options[state.correctIdx], options[0]];
+        state.options = options;
+    }
+
+    function drawOptionsToCanvas() {
+        for(let i=0; i<4; i++) {
+             if (i >= state.options.length) break;
+             let opt = state.options[i];
+             drawShape(i, opt.shape, opt.type);
+        }
+    }
+
+    function drawShape(id, shapeCode, typeLabel) {
+        let cvs = document.getElementById('canvas'+id);
+        let ctx = cvs.getContext('2d');
+        let rect = cvs.getBoundingClientRect();
+        cvs.width = rect.width * 2; cvs.height = rect.height * 2;
+        ctx.scale(2, 2);
+        let w = rect.width; let h = rect.height;
+
+        ctx.clearRect(0,0,w,h);
+        
+        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 1.5;
+        let midY = h/2; 
+        
+        ctx.beginPath(); ctx.moveTo(30, 10); ctx.lineTo(30, h-10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(30, midY); ctx.lineTo(w-10, midY); ctx.stroke();
+
+        // Graph axis labels enlarged for readability (symbols unchanged)
+        ctx.fillStyle = '#c0392b'; ctx.font = 'bold 19px Arial'; ctx.fillText(typeLabel, 3, 20); 
+        ctx.fillStyle = '#34495e'; ctx.font = 'bold 18px Arial'; ctx.fillText('t', w-16, midY + 20);
+
+        ctx.strokeStyle = '#2980b9'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath();
+
+        let graphW = w - 40;
+        let startX = 30;
+        let yPos = midY - 40; let yNeg = midY + 40; let yZero = midY;
+        switch(shapeCode) {
+            case SHAPES.FLAT_POS: ctx.moveTo(startX, yPos); ctx.lineTo(startX+graphW, yPos); break;
+            case SHAPES.FLAT_NEG: ctx.moveTo(startX, yNeg); ctx.lineTo(startX+graphW, yNeg); break;
+            case SHAPES.FLAT_ZERO: ctx.strokeStyle = '#e67e22'; ctx.moveTo(startX, yZero); ctx.lineTo(startX+graphW, yZero); break;
+            
+            case SHAPES.LINE_UP: ctx.moveTo(startX, yZero); ctx.lineTo(startX+graphW, yPos - 20); break;
+            case SHAPES.LINE_DOWN: ctx.moveTo(startX, yPos - 10); ctx.lineTo(startX+graphW, yNeg + 10); break;
+            
+            case SHAPES.LINE_UP_TO_ZERO: ctx.moveTo(startX, yNeg); ctx.lineTo(startX+graphW, yZero); break;
+            case SHAPES.LINE_DOWN_TO_ZERO: ctx.moveTo(startX, yPos); ctx.lineTo(startX+graphW, yZero); break;
+            
+            case SHAPES.CURVE_UP: ctx.moveTo(startX, yZero); ctx.quadraticCurveTo(startX+graphW/2, yZero, startX+graphW, yPos-40); break;
+            case SHAPES.CURVE_DOWN: ctx.moveTo(startX, yZero); ctx.quadraticCurveTo(startX+graphW/2, yZero, startX+graphW, yNeg+40); break;
+            
+            case SHAPES.CURVE_UP_FLAT: ctx.moveTo(startX, yZero); ctx.quadraticCurveTo(startX, yNeg+30, startX+graphW, yNeg+30); break;
+            case SHAPES.CURVE_DOWN_FLAT: ctx.moveTo(startX, yZero); ctx.quadraticCurveTo(startX, yPos-30, startX+graphW, yPos-30); break;
+        }
+        ctx.stroke();
+    }
+
+    function resetCardsUI() {
+        for(let i=0; i<4; i++) {
+            let c = document.getElementById('card'+i);
+            c.className = 'choice-card';
+            c.classList.remove('hidden'); 
+            
+            document.getElementById('icon'+i).innerText = "";
+            document.getElementById('icon'+i).style.opacity = "0";
+            document.getElementById('label'+i).innerText = String.fromCharCode(65+i);
+        }
+    }
+
+    window.selectAnswer = function(idx) {
+        if(state.answered || state.animating) return;
+        state.answered = true;
+        feedback = { picked: idx, correct: state.correctIdx };
+
+        if(idx === state.correctIdx) {
+            document.getElementById('card'+idx).classList.add('correct');
+            document.getElementById('icon'+idx).innerText = "✓";
+            document.getElementById('icon'+idx).style.color = "var(--success)";
+            document.getElementById('icon'+idx).style.opacity = "1";
+            setInstr("correctMsg", "var(--success)");
+        } else {
+            document.getElementById('card'+idx).classList.add('wrong');
+            document.getElementById('icon'+idx).innerText = "✗";
+            document.getElementById('icon'+idx).style.color = "var(--danger)";
+            document.getElementById('icon'+idx).style.opacity = "1";
+            
+            // Show Correct
+            document.getElementById('card'+state.correctIdx).classList.add('correct');
+            document.getElementById('icon'+state.correctIdx).innerText = "✓";
+            document.getElementById('icon'+state.correctIdx).style.color = "var(--success)";
+            document.getElementById('icon'+state.correctIdx).style.opacity = "1";
+
+            setInstr("incorrectMsg", "var(--danger)");
+        }
+        renderFeedback();
+    };
+
+    // Scale the fixed 800px stage down on narrow screens (visual only)
+    function fitStage() {
+        const stage = document.getElementById('stage');
+        const wrap = stage.parentElement;
+        const avail = wrap.clientWidth;
+        const s = Math.min(1, avail / 808);
+        stage.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+        wrap.style.height = s < 1 ? (258 * s) + 'px' : '';
+    }
+    window.addEventListener('resize', fitStage);
+
+    // Initialize language, then first question
+    (function initLangFromSite() {
+        let initial = "zh";
+        try {
+            const q = new URLSearchParams(location.search).get("lang");
+            if (q === "en" || q === "zh") initial = q;
+            else if (window.HKDSE_UI_LANG) initial = window.HKDSE_UI_LANG.get();
+            else {
+                const stored = localStorage.getItem("hkdse-vc-ui-lang") || localStorage.getItem(LANG_KEY);
+                if (stored === "en" || stored === "zh") initial = stored;
+            }
+        } catch (e) {}
+        setUiLang(initial, true);
+    })();
+    fitStage();
+    window.onload = initScenario;
+
+</script>
+</body>
+</html>
